@@ -1,0 +1,16 @@
+coxoUQS8+QECTWHM5XQAElLx5W+9luRvUyCFra1MuHO5lzz4etvpmjYzJcQobl+6ujFMz/Qek62lY6EMgHfnd7NKBWplFasBlHZ3Nib6+y3Esp+t63P/4ZZs6Nl+SXWkSaQnGrHtXRse1SYRNL645qTc1BF4FwCh3hHOD9wPEtemK7slKOwXFdwED9RBTNZD46itt8+Mgn2A/E8b2R/mAKL40CaiZARNmOT3B4wXEsA5umprWkcgZo6Nma8CLTFYpK8vglBMKlXicNLLBYZtZBP74Sf5/xx2mQElfyw8HZXbYZBEh1JBTQkNlcCvmVsKQZqYUNhaBFSA755BDplUdHS++SRrp9/NyblC1n6aQt6Zsxezr2VMijW8P03f167li4mwiA0MkQrLWe6pCFKgPpUySQanFWTnGMaEF1/WxUTVsC4cxx46ux50IJvUJXadMGvpfihrQco8zAWJUXOzI6+5jxAB9Eofjo2LWR/UH3LHxVr5iBpz9Tu0GPDhQxqt
+{
+ "page": {
+  "v": 6,
+  "need": 6,
+  "file": "page-6.html",
+  "sha256": "7e2651fcc4a79a612509797e1fe7a860638c95aac06b63f7143b301701ce1fdd"
+ },
+ "app": {
+  "code": 6,
+  "name": "0.6",
+  "file": "ledger-0.6.apk",
+  "sha256": "90429b5ae9eaf78d21b256092dd630294f3dd14e7b93891842a8279eef0ba2ec",
+  "note": "첫 판이에요."
+ }
+}
