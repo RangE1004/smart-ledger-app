@@ -49,11 +49,11 @@
   // 화면이 떠 있을 때 온 결제는 이 화면이 적고, 띄울 알림만 뒤쪽에 돌려준다
   navigator.serviceWorker.addEventListener('message', async e => {
     if (e.data?.zzuk !== 'inbox' || !window.onPhone) return;
-    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; inbox = n[1]; bells = []; onPhone(); const b = bells; bells = null; await line; if (!stale) e.ports[0].postMessage({ bells: b, face: kv.face, lock: !!kv.lock }); } catch { bells = null; }
+    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; inbox = n[1]; joined(n[0].rang); bells = []; onPhone(); const b = bells; bells = null; await line; if (!stale) e.ports[0].postMessage({ bells: b, face: kv.face, lock: !!kv.lock }); } catch { bells = null; }
   });
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
-    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; inbox = n[1]; if (inbox.length) window.onPhone?.(); check(); sw?.update().catch(() => {}); } catch {}
+    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; joined(n[0].rang); inbox = n[1]; if (inbox.length) window.onPhone?.(); check(); sw?.update().catch(() => {}); } catch {}
   });
 
   // ---- 화면 잠금. Face ID나 암호로 아이폰 주인인지 확인하는 패스키를 쓴다. 화면을 가리는 용도이고 내역을 암호로 바꾸지는 않는다
@@ -84,22 +84,29 @@
     const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
     const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), own = (await crypto.subtle.exportKey('jwk', k.privateKey)).d, pub = await crypto.subtle.exportKey('raw', k.publicKey);
     const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
-    put({ link: btoa(JSON.stringify({ to: s.endpoint, key: b64u(s.getKey('p256dh')), auth: b64u(s.getKey('auth')), own, sub: location.origin + location.pathname })) }); await line;
+    put({ link: btoa(JSON.stringify({ to: s.endpoint, key: b64u(s.getKey('p256dh')), auth: b64u(s.getKey('auth')), own, sub: location.origin + location.pathname })), rang: undefined }); await line;
   }
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
   async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('단축어도 새 판이 나왔어요. 단축어에 연결하기를 한 번 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
   const old = () => kv.rv && kv.rv < +'2';
-  function connect() {
+  // 단축어가 보낸 것이 처음 오면 연결된 것이다. 열려 있는 안내를 다음 단계로 넘긴다
+  const joined = at => { const was = kv.rang; kv.rang = at; if (at && !kv.got) put({ got: 1 }); if (!was && at && document.getElementById('cn')) connect(); };
+  // 지금 할 일 하나만 펼친다. 끝난 일은 저절로 접히고, 제목을 누르면 다시 볼 수 있다
+  function connect(open) {
     document.getElementById('cn')?.remove();
-    const pin = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000), on = bell(), heard = kv.heard > 0, link = 'https://range1004.github.io/smart-ledger-app/AutoLedger.shortcut', apple = link.startsWith('https://www.icloud.com/'), page = new URL('../shortcut.html', location.href).href, step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
-    const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.</p>`
-      + step(1, on, '알림 허용', on ? '<p class="m">켜져 있어요</p>' : '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>')
-      + step(2, false, '단축어 받기', link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요. 이미 받았다면 건너뛰어요.</p><button class="p w" data-c="get" ${on ? '' : 'disabled'}>단축어 받기</button>${apple ? '' : `<button class="t" data-c="addr" ${on ? '' : 'disabled'}>안 열리면 주소 복사</button><p class="m">사파리가 열려요. 복사했다면 사파리 주소 칸에 붙여 넣어요.</p>`}` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>')
-      + (link ? step(3, false, '자동화 켜기', '<p>단축어 앱의 <b>자동화</b> 목록에서 <b>AutoLedger</b> 옆 스위치를 켜요. 은행·카드 앱 알림과 "원"이 든 메시지는 꼭 켜고, 나머지는 필요하면 켜요. 스위치가 안 보이면 단축어를 길게 눌러 <b>편집</b>을 열고, 알림이나 메시지 옆 화살표를 눌러 <b>자동화</b>를 켜요.</p><p class="m">잠긴 동안에도 적히게 편집 화면의 ⓘ에서 개인정보 보호를 열고, 잠겨 있을 때 실행하는 설정이 켜져 있는지 봐요.</p>') : '')
-      + step(link ? 4 : 3, heard && !old(), '단축어에 연결하기', `<p>단축어가 숫자를 물으면 아래 숫자를 적고, 그다음 창은 모두 <b>항상 허용</b>을 눌러요. 남은 돈 알림이 뜨면 끝이에요. 지난 7일 동안 빠진 결제가 있으면 함께 채워요.</p>${on ? `<p class="m" style="margin-bottom:0">기억할 숫자</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p>` : ''}<button class="${on ? 'p ' : ''}w" data-c="link" ${on ? '' : 'disabled'}>단축어에 연결하기</button><p class="m">"존재하지 않습니다"라고 뜨면 예전 단축어예요. 단축어 앱에서 <b>AutoLedger</b>와 <b>가계부 자동 기록</b>을 지우고 2번부터 다시 해요.</p><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`) + '</div>', wall);
+    const pin = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000), on = bell(), link = 'https://range1004.github.io/smart-ledger-app/AutoLedger.shortcut', apple = link.startsWith('https://www.icloud.com/'), page = new URL('../shortcut.html', location.href).href;
+    const steps = [
+      ['알림 허용', on, '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>'],
+      ['단축어 받기', kv.got, link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요.</p><button class="p w" data-c="get">단축어 받기</button><button class="w" style="margin-top:10px" data-c="next">받았어요</button>${apple ? '' : '<button class="t" data-c="addr">안 열리면 주소 복사</button><p class="m">사파리가 열리면 화면에 적힌 대로 해요. 주소를 복사했다면 사파리 주소 칸에 붙여 넣어요.</p>'}` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>'],
+      ['단축어에 연결하기', kv.rang > 0 && !old(), `<p>단축어가 물으면 이 숫자를 적고, 그다음 뜨는 창은 모두 <b>허용</b>을 눌러요. 남은 돈 알림이 오면 끝이에요.</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p><button class="p w" data-c="link">단축어에 연결하기</button><button class="t" data-c="back">단축어를 못 찾는다고 나와요</button><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`],
+      ['자동화 켜기', kv.auto, '<ol style="margin:0 0 14px;padding-left:20px"><li>단축어 앱에서 왼쪽 위 <b>‹</b>를 눌러 <b>보관함</b>으로 가요</li><li><b>자동화</b>를 눌러요</li><li><b>AutoLedger</b>라고 적힌 스위치 5개를 모두 켜요</li></ol><button class="p w" data-c="app">단축어 앱 열기</button><button class="w" style="margin-top:10px" data-c="done">다 켰어요</button><p class="m">하나쯤 꺼 두어도 되지만 "23개의 앱 중 하나에서 알림을 받을 때"와 "원"이 든 메시지는 꼭 켜요.</p>']];
+    const now = open ?? steps.findIndex(x => !x[1]);
+    const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">${now < 0 ? '다 됐어요. 이제 결제하면 저절로 적혀요.' : '처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.'}</p>`
+      + steps.map(([t, ok, h], i) => `<div class="c">${i === now ? `<h2>${i + 1}. ${t}</h2>${h}` : `<button class="t w" style="text-align:left;margin:0" data-c="open" data-i="${i}" ${on ? '' : 'disabled'}>${i + 1}. ${t}${ok ? ' ✓' : ''}</button>`}</div>`).join('') + '</div>', wall);
     d.id = 'cn'; d.onclick = async e => {
-      const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'x') { d.remove(); window.onPhone?.(); }
+      const b = e.target.closest('[data-c]'), c = b?.dataset.c; if (c === 'x') { d.remove(); window.onPhone?.(); }
+      if (c === 'open') connect(+b.dataset.i); if (c === 'next') { put({ got: 1 }); connect(); } if (c === 'back') { put({ got: undefined }); connect(1); } if (c === 'done') { put({ auto: 1 }); connect(); } if (c === 'app') location.href = 'shortcuts://';
       if (c === 'get') apple ? window.open(link) : location.href = 'x-safari-' + page; if (c === 'addr') copy(page); // 홈 화면 앱 안에서는 파일을 받지 못하고 흰 화면만 나와서 사파리로 보낸다
       if (c === 'link') location.href = 'shortcuts://run-shortcut?name=' + 'AutoLedger' + '&input=text&text=' + encodeURIComponent('zzuk:' + pin + ':' + kv.link);
       if (c === 'bell') { e.target.disabled = true; try { await subscribe(); connect(); } catch (x) { e.target.disabled = false; document.getElementById('cne').textContent = '켜지 못했어요. ' + (x.message || ''); } }
