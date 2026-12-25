@@ -1,16 +1,16 @@
-o83PcjI3JFrsgTep3NQ8kz4Tyn7Qoc07EOKitd5CKmiMD2/us0yvv0FiNv+3HTwdwF6Oyr6SbBqldwJzGTzgc2KeG2+gcqUouupiEia/zCVFh7mryte8KCliuUG8y7MMdFhoU9QPJZFBHzU9++TSjUf16Jw+Vou9LBelUtLvxHh+dobz/QnaiFwfLNcY4w+RXs29E+aL5cj94PFltM7xvQ95U8oyOCXWMJbg4shHZG+oKhsuDoA62fjp1F5tUejEwrzUtPCXZobQ03BazS8/at2nIDYwcU09qWPsgOn7ec9qt8nBLt0sNrN8quiJPttwU/f9mdsH5jYXBBXlIOfdgBjyRQ5fcnhREhSFgYNNle7uUFxaFquLe9WervaBd/6lranM1J8LPJdGObWQoirSasYzDJIpWELnnaTYjtj+agUL9zqkbJf+sPNwLATjEvTqrrR058nHg2sy///PVh1zKOYHGfQGmLMA4H7CPrWFcGBONZavtpqBFgxDyRyGXIET
+fddzZIvODJ7mKM6ar/2GkKwhK+Cn3DRms6IK1sBRdOg2I7IN6xYGvtjqik33+sYhAIw4fy9HTw9fdmsw4wvC5ZqOkDTowFskTsyhd6IZCeZ/A64TVriOwW4wsLJ6VNPr4pD+zx7mVnXo3Y02GyXzwL8/gG0uDfPQ0bjXTrkS+8hiY9gF2H2CALuDTDmbpzGOvaLqwlrq0BpryhJ87eCZDy4a9s1kcIXsegVjyWXC5oHBVr392LKTdlHGBgCfZ9Ut6LB6ruwO4E5h2Zu/qr90dXBwlGkHkM9kjEbPNvKJAYvx4slKv5jX6aMuylpsLyAMrjoTTk/5VQ3G8Ku0Gk5uQIUNhlCE2jvXMMmb+2lT+LjXYp2d9JtbSNiboIjd+2U7ntM+BseqtsaMlI9ryLu73HqUWNAS/D/jDj/ejPbThnAKdzFgOHJHIBWNEWxoKb7/EbB9wXKDDWGaBkV0KwjCubzNqHOQe8HNfpzxxYwSSgDOiuyOeXCPb1CRWls03hmf
 {
  "page": {
-  "v": 13,
+  "v": 14,
   "need": 6,
-  "file": "page-13.html",
-  "sha256": "c847bef5af8772a8cf43f1f561c578889600fa54c4cfa8759bdefa8f22baba5b"
+  "file": "page-14.html",
+  "sha256": "19dbbfcb972a5207f69c76f4773c0b26fa743aa2104afeb7c32bf21e79cd82b4"
  },
  "app": {
-  "code": 12,
-  "name": "1.1",
-  "file": "ledger-1.1.apk",
-  "sha256": "290390d69dc776527cb80c136aa1752f95c94786edad4de8c3a572594c913632",
-  "note": "이름을 쭉가계부로 바꾸고, 월급과 종목별 한도, 오늘 남은 돈, 배달·쇼핑 앱을 열 때 알림을 더했어요."
+  "code": 13,
+  "name": "1.2",
+  "file": "ledger-1.2.apk",
+  "sha256": "c164b91031f9315b6833787cae4ce499a71d0c4802f30175aa08b3aef8595069",
+  "note": "돈 쓰는 앱에 들어갈 때마다 남은 돈이 뜨고, 업데이트가 한 번에 끝까지 이어져요. 인증번호 거르기와 백업도 더 안전해졌어요."
  }
 }
