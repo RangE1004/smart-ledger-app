@@ -20,7 +20,7 @@ final class Walk: XCTestCase {
     func find(_ app: XCUIApplication, _ words: [String], _ t: TimeInterval = 8, part: Bool = false) -> XCUIElement? {
         let p = NSCompoundPredicate(orPredicateWithSubpredicates: words.flatMap { [NSPredicate(format: part ? "label CONTAINS %@" : "label == %@", $0), NSPredicate(format: "identifier == %@", $0)] }), end = Date().addingTimeInterval(t)
         repeat {
-            for q in [app.buttons, app.cells, app.links, app.switches, app.staticTexts, app.otherElements] { let e = q.matching(p).firstMatch; if e.exists { return e } }
+            for q in part ? [app.buttons, app.cells, app.links] : [app.buttons, app.cells, app.links, app.switches, app.staticTexts] { let e = q.matching(p).firstMatch; if e.exists { return e } }
             usleep(300_000)
         } while Date() < end
         return nil
@@ -44,17 +44,22 @@ final class Walk: XCTestCase {
     func run(_ url: String) { XCUIDevice.shared.system.open(URL(string: url)!); sleep(2); tap(board, ["열기", "Open"], 3) }
 
     func test1Install() {
-        cuts.launch(); sleep(4); shot("first", cuts); tap(cuts, ["계속", "Continue"], 4); sleep(1)
-        run("shortcuts://import-shortcut?url=" + (site + "AutoLedger.shortcut").addingPercentEncoding(withAllowedCharacters: .alphanumerics)! + "&name=AutoLedger"); sleep(6); shot("direct", cuts)
-        if !tap(cuts, ["단축어 추가", "Add Shortcut"], 4) {
-            tap(cuts, ["확인", "승인", "OK"], 2)
-            run(site + "shortcut.html"); safari.activate(); sleep(6); shot("page", safari)
-            tap(safari, ["계속", "Continue"], 2); tap(safari, ["단축어 내려받기"]); sleep(3); shot("download", safari)
-            tap(safari, ["다운로드", "Download"], 5); sleep(5); shot("downloaded", safari)
-            tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
-            tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(2); shot("list", safari)
-            tap(safari, ["AutoLedger", "AutoLedger.shortcut"], 4, part: true); sleep(6); shot("opened", cuts)
-            tap(cuts, ["단축어 추가", "Add Shortcut"], 10)
+        cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
+        run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
+        // 처음에는 느려서 쪽이 다 뜰 때까지 기다리고, 묻는 창이 안 나오면 다시 누른다
+        for n in 1...3 {
+            sleep(8); guard let e = find(safari, ["단축어 내려받기"], 30) else { continue }
+            e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("ask\(n)", safari)
+            if tap(safari, ["다운로드", "Download"], 6) { break }
+        }
+        sleep(6); shot("downloaded", safari)
+        tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
+        tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(3); shot("list", safari)
+        tap(safari, ["AutoLedger"], 4, part: true); sleep(8); shot("opened", cuts)
+        if !tap(cuts, ["단축어 추가", "Add Shortcut"], 10) {
+            let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp"); files.launch(); sleep(5); shot("files", files)
+            tap(files, ["계속"], 2); tap(files, ["둘러보기"], 3); sleep(2); tap(files, ["나의 iPhone"], 3, part: true); sleep(2); tap(files, ["다운로드"], 3, part: true); sleep(2); shot("files2", files)
+            tap(files, ["AutoLedger"], 4, part: true); sleep(8); shot("opened2", cuts); tap(cuts, ["단축어 추가"], 10)
         }
         sleep(5); shot("added", cuts)
     }
@@ -68,5 +73,29 @@ final class Walk: XCTestCase {
         run(c.string!.replacingOccurrences(of: "+", with: "%2B")); sleep(4); shot("digits", cuts); print("BOARD"); shot("digits2", board)
         for a in [cuts, board] where a.textFields.firstMatch.exists || a.textViews.firstMatch.exists { let f = a.textFields.firstMatch.exists ? a.textFields.firstMatch : a.textViews.firstMatch; f.tap(); f.typeText("4821"); sleep(1); shot("typed"); tap(a, ["완료", "Done", "확인", "승인"], 4); break }
         allow(40, "linked")
+    }
+    func test4Automation() {
+        cuts.terminate(); cuts.launch(); sleep(3); shot("lib", cuts)
+        if !tap(cuts, ["자동화"], 3) { tap(cuts, ["BackButton", "보관함"], 3); sleep(2); shot("back", cuts); tap(cuts, ["자동화"], 4) }
+        sleep(3); shot("autos", cuts)
+        for i in 0..<cuts.switches.count { let w = cuts.switches.element(boundBy: i); print("스위치 \(w.label) \(w.value ?? "")"); if (w.value as? String) == "0" { w.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); sleep(2); shot("on\(i)", cuts); tap(cuts, ["켜기", "활성화", "허용", "완료", "확인"], 2) } }
+        shot("autos-on", cuts)
+    }
+    func test5Notification() {
+        let bank = XCUIApplication(); bank.launchArguments = ["-pay"]; bank.launch(); sleep(2); tap(board, ["허용", "Allow"], 5); sleep(1); XCUIDevice.shared.press(.home)
+        allow(45, "paid")
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
+    }
+    func test6WebApp() {
+        run(site + "app/"); safari.activate(); sleep(12); shot("web", safari)
+        tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 5); sleep(1); tap(safari, ["공유", "ShareButton"], 5); sleep(3)
+        let sheet = XCUIApplication(bundleIdentifier: "com.apple.SharingUIService"), form = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService"), homes = ["홈 화면에 추가"]
+        shot("share", sheet); if !(tap(sheet, homes, 3, part: true) || tap(safari, homes, 2, part: true)) { tap(sheet, ["더 보기", "더 많이 보기"], 2, part: true) ; sleep(2); shot("share2", sheet); _ = tap(sheet, homes, 3, part: true) || tap(safari, homes, 2, part: true) }
+        sleep(3); shot("add", form); _ = tap(form, ["AddToHomeScreenAddButton", "추가"], 6) || tap(safari, ["AddToHomeScreenAddButton", "추가"], 3)
+        sleep(4); board.activate(); let icon = board.icons["머니레스트"].firstMatch; print("아이콘 \(icon.waitForExistence(timeout: 15))"); shot("icon")
+        icon.tap(); sleep(10); shot("webapp", web)
+        for b in web.checkBoxes.allElementsBoundByIndex + web.switches.allElementsBoundByIndex { b.tap() }
+        for n in 1...6 { guard tap(web, ["다음", "동의하고 시작", "시작하기", "시작", "동의", "자동 기록 켜기", "알림 켜기"], 3) else { break }; sleep(3); shot("step\(n)", web); tap(board, ["허용", "Allow"], 3) }
+        sleep(5); shot("bell", web)
     }
 }

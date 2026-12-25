@@ -2,7 +2,7 @@ name: Sim
 options: { bundleIdPrefix: kr.situ.sim, deploymentTarget: { iOS: "27.0" } }
 settings: { base: { SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, TARGETED_DEVICE_FAMILY: "1" } }
 targets:
-  Host: { type: application, platform: iOS, sources: [App] }
+  Host: { type: application, platform: iOS, sources: [App], settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.vivarepublica.cash } } }
   UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Host }] }
 schemes:
   Sim: { build: { targets: { Host: all, UI: [test] } }, test: { targets: [UI] } }
