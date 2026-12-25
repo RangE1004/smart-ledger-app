@@ -7,12 +7,12 @@ jobs:
   sim:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
-    strategy: { fail-fast: false, max-parallel: 2, matrix: { include: [{ os: xcode-27, phone: "iPhone 18 Pro", part: "실험", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "실험", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "실험", try: 3 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "실험", try: 4 }] } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [{ os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 1 }, { os: xcode-27, phone: "iPhone 13 mini", part: "단축어", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 2 }, { os: xcode-27, phone: "iPhone 13 mini", part: "단축어", try: 2 }] } }
     steps:
       # 맥 차례를 못 얻으면 15분 뒤 취소되므로 네 번까지 이어서 해 본다. 한 번 돌았으면 나머지는 바로 끝낸다
       - id: ran
         uses: actions/cache@v4
-        with: { path: /tmp/ran, key: "ran-${{ github.run_id }}-${{ matrix.os }}" }
+        with: { path: /tmp/ran, key: "ran-${{ github.run_id }}-${{ matrix.phone }}-${{ matrix.part }}" }
       - run: mkdir -p /tmp/ran && touch /tmp/ran/x
       - uses: actions/checkout@v5
       - if: steps.ran.outputs.cache-hit != 'true'
@@ -27,11 +27,13 @@ jobs:
           xcodebuild build-for-testing -quiet -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | grep error: || true
           for i in $(seq 10); do sleep 15; L=$(top -l 2 -n 0 -s 1 | grep 'CPU usage' | tail -1); echo "$i $L"; echo "$L" | grep -qE ' ([5-9][0-9]|100)\.[0-9]+% idle' && [ $i -gt 4 ] && break; done
           run() { xcodebuild test-without-building -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO "$@" 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000; }
-          # 실험: 넣은 단축어의 동작을 바꿔 끼우고 돌린다
-          if [ "${{ matrix.part }}" = "실험" ]; then run -only-testing:UI/Walk/test1Install; sleep 5; xcrun simctl shutdown $U; python3 lab.py ~/Library/Developer/CoreSimulator/Devices/$U/data || true; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null; sleep 60; fi
+          # 넣은 단축어의 동작을 바꿔 끼우고 돌린다. 실험은 여러 길 견주기, 단축어는 서명 전의 새 판(next.plist)이 있을 때만
+          NEXT=; [ "${{ matrix.part }}" = "단축어" ] && [ -f next.plist ] && NEXT=next.plist
+          if [ "${{ matrix.part }}" = "실험" ] || [ -n "$NEXT" ]; then run -only-testing:UI/Walk/test1Install; export TEST_RUNNER_READY=1; sleep 5; xcrun simctl shutdown $U; python3 lab.py ~/Library/Developer/CoreSimulator/Devices/$U/data $NEXT || true; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null; sleep 60; fi
           (xcrun simctl spawn $U log stream --level debug --style compact --predicate '(process == "Shortcuts" OR process == "BackgroundShortcutRunner") AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp -skip-testing:UI/Walk/test7Safari -skip-testing:UI/Walk/test8Lab"
           [ "${{ matrix.part }}" = "실험" ] && ONLY="-only-testing:UI/Walk/test8Lab"
+          [ -n "$NEXT" ] && ONLY="$ONLY -skip-testing:UI/Walk/test1Install"
           run $ONLY
-          grep -aE 'VV[A-Z]=' /tmp/stream | cut -c1-600 | tail -60 | sed 's/^/VAL /'; grep -a -A12 -E 'WFGetWebPageAction.*(finished|parameter)' /tmp/stream | cut -c1-900 | head -150 | sed 's/^/WEB /'
+          grep -aE 'VV[A-Z]=' /tmp/stream | cut -c1-600 | tail -60 | sed 's/^/VAL /'; grep -a -A3 -E '(WFTextAction|WFDownloadURLAction|WFGetDictionaryValueAction).*finished with|WFWebView|rror Domain' /tmp/stream | cut -c1-500 | tail -400 | sed 's/^/WEB /'
           grep -vE 'ToolKit|Gallery|Database|Layout|ActionRegistry|Apple Intelligence|availab|Memory Creation|AppIntents|application record|drawer|ColorFetcher|Interpolation|LNAuto|temporaryDirectory|FileProtection' /tmp/stream | grep -iE 'import|sign|runner|action|trigger|run|error' | cut -c1-330 | tail -400 | sed 's/^/LOG /'

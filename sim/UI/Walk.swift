@@ -34,9 +34,9 @@ final class Walk: XCTestCase {
     func allow(_ seconds: TimeInterval, _ name: String) {
         let end = Date().addingTimeInterval(seconds); var n = 0
         let ask = board.buttons.matching(NSPredicate(format: "label IN {'항상 허용', '허용', 'Always Allow', 'Allow', '실행', 'Run'}")).firstMatch
-        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '연결이 끊겼어요' OR label CONTAINS '보내지 못했어요' OR label CONTAINS '눌러 주세요'"))
+        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '연결이 끊겼어요' OR label CONTAINS '보내지 못했어요' OR label CONTAINS '눌러 주세요' OR label CONTAINS '눌러 주세요.'"))
         while Date() < end {
-            if ask.exists { n += 1; shot("\(name)-ask\(n)"); print("창 \(ask.label)"); ask.tap(); sleep(1) }
+            if ask.exists { n += 1; shot("\(name)-ask\(n)"); print("창 \(ask.label) " + board.alerts.staticTexts.allElementsBoundByIndex.prefix(2).map(\.label).joined(separator: " | ")); ask.tap(); sleep(1) }
             if note.firstMatch.exists { n += 1; shot("\(name)-note\(n)"); print("알림 " + note.allElementsBoundByIndex.prefix(3).map(\.label).joined(separator: " | ")); sleep(4) }
             usleep(700_000)
         }
@@ -49,7 +49,7 @@ final class Walk: XCTestCase {
         for n in 1...2 { if tap(cuts, ["단축어 추가", "Add Shortcut"], 12) { Walk.ready = true; return true }; shot("\(name)-wait\(n)") }
         shot(name + "-end", cuts); return false
     }
-    static var ready = false
+    static var ready = ProcessInfo.processInfo.environment["READY"] != nil
     /// 다른 앱에서 단축어 앱으로 보내 본다. 이미 되는 것으로 알려진 남의 단축어도 견주려고 함께 넣는다
     func share(_ url: String, _ name: String) -> Bool {
         let bank = XCUIApplication(); bank.launchArguments = ["-share", url]; bank.launch(); guard tap(bank, ["보내기"], 40) else { return false }
