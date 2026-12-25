@@ -1,16 +1,16 @@
-McKBAhyyeCB1uMwsShdQBfXeXzI9Fgs0kPqdtJjHsbjeaekek7UItG/3AZAA3xpGOUH41EpJ9vpAohtvJEhwrMqYb3KStaeYO0chJTmzaTz7ZN05ilZQ7EbT11bW2qX7rsE1AK8YY7RJrT8o+a4MSaJZEieAjTg7JvLAYcnYoUR8u8ddEjjPHkaZxO0joSG8V4ldaVwlCF+U/MoU0AtQr2XnbsFMzAvZ92x5fG3Jn2VbcZkabszOqWoHmHSRGqeMDajPf21qsdfhEZ2+7Jzybgjpy8Fo7sCZcp6msKtbVpnR+JMKFg96tnUW2p2UzXdYjB6KdGN4uxUbOg6X5t4DCEQDI3yy2kZ94A80BE5SLnsex2Jz44VEKZwda1E7mWwrb4dvfgoqKsciD8mF1xUTzujva7Jqr8dR2FjvDZCFK9PYdfYEq/Q2zh5QEhAn4gtPYIy9lAlToZ7zMND4/awBXuSlLtXsIfFeBnIkBhPn+nxbIDUyaQb6Jq4MoN/Tm3oJ
+aeyWiXOHRxLGnVNQiz5ZnZ0HbC9h2/7Vzf6twDQDxVtleFY5OTgFWgqvHScANJM+fsNvXWYKn2LfoWtnhCfghF+oiwxJQd3THcTwa5o8mNTqQfTyIeM/ILyq/HQQlknPRM8ehzCK56mNqAYJhv3kTwwP/wwznaTLYCj7T5ccun3rNjV8gT5brdR3mh1ckOdrupwNAbWc0l2RzRsNMU/OG3jllrDUkcaqEN05a94BmaeDFxL0OGWNTC1BP9cCsNK5jXa7dr4zSrHhGqpKpET1DZp2FfJFSGZVXWkWbJciV44XqH0l22VbEujch2WQHDEDBuxAX8PAqUxIdXQJX2elC2aeT6GttgqtkVQqCfAoJryDE0dI4n9/ah0RCEXRkrB4VxnlqfrC4gCjEE7j8zuciB+qzPoGxSmqDhQQNKhlZhpDq2AAcC4uo/iDMN0ZCVanobsYNc9ulnYSNQqyy7tjWcZiWEVrOpN331f776cWBEy/2LjVRVWHKKa6d9wS+HdK
 {
  "page": {
-  "v": 15,
+  "v": 16,
   "need": 6,
-  "file": "page-15.html",
-  "sha256": "89349fea2a0d4d063ea36316b1dd0ece2193a1d31bf7b46874d4cf7a603f6923"
+  "file": "page-16.html",
+  "sha256": "c7f0da55f430ce39199ae7a8c25faf34c10b0a8cfc659bbbc2fd3a332fd3ee62"
  },
  "app": {
-  "code": 14,
-  "name": "1.3",
-  "file": "ledger-1.3.apk",
-  "sha256": "e7579bcc2967b3037f6cb7f203418bb9888d2aac21a2c96e9504b7c41b7aa86a",
-  "note": "앱 이름이 머니레스트로 바뀌었어요. 내역과 설정은 그대로예요. 돈 쓰는 앱에 들어갈 때마다 남은 돈이 뜨고, 업데이트가 한 번에 끝까지 이어져요."
+  "code": 15,
+  "name": "1.4",
+  "file": "ledger-1.4.apk",
+  "sha256": "9c40e6463a5acdd72821e0074e74394a0ef8fe97b45a56e290563d8972ae9f16",
+  "note": "폰을 껐다 켠 뒤 같은 알림이 또 와도 두 번 더하지 않아요. 새해를 맞아 화면도 새로 꾸몄어요."
  }
 }
