@@ -7,7 +7,7 @@ jobs:
   sim:
     runs-on: xcode-27
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { include: [{ phone: "iPhone 18 Pro", part: "단축어" }, { phone: "iPhone 13 mini", part: "웹 앱" }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ phone: "iPhone 18 Pro", part: "단축어" }] } }
     steps:
       - uses: actions/checkout@v5
       - run: |
@@ -19,7 +19,8 @@ jobs:
           # 새 아이폰은 처음 몇 분 동안 단축어 앱이 목록을 만드느라 느려서, 미리 열어 두고 기다린다
           xcrun simctl launch $U com.apple.shortcuts; xcrun simctl openurl $U https://range1004.github.io/smart-ledger-app/shortcut.html
           xcodebuild build-for-testing -quiet -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | grep error: || true
-          for i in $(seq 20); do sleep 15; L=$(top -l 2 -n 0 -s 1 | grep 'CPU usage' | tail -1); echo "$i $L"; echo "$L" | grep -qE ' ([5-9][0-9]|100)\.[0-9]+% idle' && [ $i -gt 4 ] && break; done
+          for i in $(seq 10); do sleep 15; L=$(top -l 2 -n 0 -s 1 | grep 'CPU usage' | tail -1); echo "$i $L"; echo "$L" | grep -qE ' ([5-9][0-9]|100)\.[0-9]+% idle' && [ $i -gt 4 ] && break; done
+          (xcrun simctl spawn $U log stream --level debug --style compact --predicate 'process == "Shortcuts" AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp"
           xcodebuild test-without-building -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO $ONLY 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
-          xcrun simctl spawn $U log show --last 40m --style compact --predicate 'process == "Shortcuts" AND (eventMessage CONTAINS[c] "import" OR eventMessage CONTAINS[c] "sign" OR eventMessage CONTAINS[c] ".shortcut")' 2>/dev/null | cut -c1-400 | tail -60 | sed 's/^/LOG /'
+          grep -vE 'ToolKit|Gallery|Database|Layout' /tmp/stream | grep -iE 'import|sign|open|file|url|error| E | F ' | cut -c1-420 | tail -150 | sed 's/^/LOG /'

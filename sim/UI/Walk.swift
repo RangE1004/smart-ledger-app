@@ -45,10 +45,18 @@ final class Walk: XCTestCase {
 
     /// 단축어 앱이 파일을 확인하고 미리 보기를 띄울 때까지 기다린다
     func add(_ name: String) -> Bool {
-        for n in 1...5 { if tap(cuts, ["단축어 추가", "Add Shortcut"], 12) { Walk.ready = true; return true }; shot("\(name)-wait\(n)") }
+        for n in 1...2 { if tap(cuts, ["단축어 추가", "Add Shortcut"], 12) { Walk.ready = true; return true }; shot("\(name)-wait\(n)") }
         shot(name + "-end", cuts); return false
     }
     static var ready = false
+    /// 다른 앱에서 단축어 앱으로 보내 본다. 이미 되는 것으로 알려진 남의 단축어도 견주려고 함께 넣는다
+    func share(_ url: String, _ name: String) -> Bool {
+        let bank = XCUIApplication(); bank.launchArguments = ["-share", url]; bank.launch(); guard tap(bank, ["보내기"], 40) else { return false }
+        sleep(4); shot(name + "-sheet", bank); let sheet = XCUIApplication(bundleIdentifier: "com.apple.SharingUIService")
+        guard tap(bank, ["단축어"], 5) || tap(sheet, ["단축어"], 5) else { return false }
+        return add(name)
+    }
+    func test0Control() { cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); print("견줌 \(share("https://app.dotflowy.com/shortcuts/Dotflowy.shortcut", "control"))"); Walk.ready = false }
     func test1Install() {
         cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
         run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
@@ -62,10 +70,7 @@ final class Walk: XCTestCase {
         tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
         tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(3); shot("list", safari)
         tap(safari, ["AutoLedger"], 4, part: true)
-        if !add("safari") {
-            let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp"); files.launch(); sleep(5); tap(files, ["계속"], 2); tap(files, ["둘러보기"], 3); sleep(3)
-            tap(files, ["Downloads", "다운로드"], 5, part: true); sleep(3); shot("files", files); tap(files, ["AutoLedger"], 5, part: true); _ = add("files")
-        }
+        if !add("safari") { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
         sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
     }
     func test2Play() throws {
