@@ -7,7 +7,7 @@ jobs:
   sim:
     runs-on: xcode-27
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { phone: ["iPhone 18 Pro"] } }
+    strategy: { fail-fast: false, matrix: { phone: ["iPhone 18 Pro"], part: ["단축어", "웹 앱"] } }
     steps:
       - uses: actions/checkout@v5
       - run: |
@@ -17,4 +17,6 @@ jobs:
           U=$(xcrun simctl create test "${{ matrix.phone }}" "$R")
           xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
           xcrun simctl spawn $U defaults write -g AppleLanguages -array ko-KR; xcrun simctl spawn $U defaults write -g AppleLocale ko_KR; xcrun simctl shutdown $U; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
-          xcodebuild test -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
+          [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp"
+          xcodebuild test -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO $ONLY 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
+          xcrun simctl spawn $U log show --last 25m --style compact --predicate '(process CONTAINS "hortcut" OR process == "siriactionsd" OR process CONTAINS "WorkflowKit") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "import" OR eventMessage CONTAINS[c] "sign")' 2>/dev/null | cut -c1-260 | tail -120 | sed 's/^/LOG /'
