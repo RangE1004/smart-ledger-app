@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-c353c2a73594', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-39e8eeb55066', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -34,7 +34,9 @@ const keep = m => DB.tx('readwrite', (t, set) => DB.all(t.kv, kv => {
   if (!kv.agreed || seen.includes(m.id) || twin || !RULES.keep(m.raw, RULES.chat(m.app))) return set(false);
   if (m.id) seen.push(m.id);
   t.kv.put(seen.slice(-500), 'seen'); t.kv.put({ raw: m.raw, app: m.app, at }, 'mark'); t.kv.put(now, 'heard');
-  t.inbox.add({ name: m.app, raw: m.raw, at }); set(true);
+  // 아이폰을 다시 켜면 앱이 지난 알림을 새 시각으로 또 띄우기도 한다. 잔액이나 누적 금액까지 똑같은 글이 하루 안에 이미 적혀 있으면 가계부가 한 번만 적게 표시해 둔다
+  let old = false; if (/잔액|누적/.test(m.raw)) try { old = JSON.parse(kv.book || '{}').tx?.some(x => (x.log || []).some(l => l.raw === m.raw && Math.abs(at - l.at) < 864e5)); } catch {}
+  t.inbox.add({ name: (old ? ':again|' : '') + m.app, raw: m.raw, at }); set(true);
 }));
 
 /** 가계부 화면이 떠 있으면 그 화면이 적게 한다. 같은 가계부를 두 곳에서 고치지 않기 위해서다. */

@@ -42,7 +42,7 @@
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, fresh: () => '{"can":false,"name":"1.2"}',
+    setPop() {}, fresh: () => '{"can":false,"name":"1.4"}',
   };
   function copy(t) { navigator.clipboard.writeText(t).then(() => say('복사했어요'), () => say('복사하지 못했어요. 다시 눌러 주세요.')); }
 
