@@ -921,7 +921,7 @@ const guideOf = name => GUIDE.find(g => g.re.test(name)) || { how: '알림 설�
 const isMsg = name => /메시지|메세지|문자|messages|카카오톡|kakaotalk|mail|메일|outlook/i.test(name) && !/카카오(뱅크|페이)/.test(name);
 const OWN = 'kr.situ.ledger';
 // 아이폰 앱은 다른 앱의 알림을 직접 읽을 수 없다. 단축어의 "알림" 자동화가 넘겨 주는 것을 받는다
-const IOS = !!P && !!P.ios, HAND = [['<em>단축어 연결</em>을 누르고 세 단계를 차례로 해요', '카드 문자도 받으려면 단축어의 <em>메시지</em> 자동화도 켜요'], ['같은 단축어에서 <em>앱</em> 자동화를 켜요', '배달의민족, 당근처럼 돈을 쓰는 앱을 골라요']];
+const IOS = !!P && !!P.ios, HAND = [['<em>단축어 연결</em>을 누르고 네 단계를 차례로 해요', '카드 문자도 받으려면 단축어의 <em>메시지</em> 자동화도 켜요'], ['같은 단축어에서 <em>앱</em> 자동화를 켜요', '배달의민족, 당근처럼 돈을 쓰는 앱을 골라요']];
 // 두 휴대폰에서 다른 안내는 한쪽만 남긴다
 for (const x of document.querySelectorAll(`[data-os=${IOS ? 'a' : 'i'}]`)) x.remove();
 const hand = i => `<ol class="st">${HAND[i].map(x => `<li><span>${x}</span></li>`).join('')}</ol>`;
