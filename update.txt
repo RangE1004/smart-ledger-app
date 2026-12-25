@@ -1,16 +1,16 @@
-kKqUM1tHLY44Ycqy3D6Rn/igZH8IvpgJBI0h8j3OsP7RcRKyiYsQxZGQqO2UtSodRxNiaf4JG/vySi6Ptdsy6FHpYrV+wTrSWh9VBzF08EHpYwzaVl4Yp3hkYnaLmkcvvaL1KgeKONnvIrY7eVliqGznkgdeVH+NWK4CxHnxhEpQS4+R1A8k9fRgD11Uzfd+oCohNDYAqNZuRqfx1eOdP/Nw2GZo3P2GAiKavqAzKa40wg1R4/TNJKFD0T2oVTDZ/WKYNbJiUytQaucnlCXhQ9ldIqztay+v8RnzLJbzXGkHBJdvM7+10dI3aKVbIwjJSxcCKsVZNUj5rkhydEZJFkPWQdRzAuaPzTHqNBJkmYQPrZK5uTF9ZjJA3bQROPjxs7TvIspu/7rHlVjPmRiMKAVQvKxhe7MEQ7OEYh67Z6JXs8h/P+7jw2xKF83MCKDodJRyZ8ePV4pOb/s6T3lif0q+39wKLO3KW+D6pHFXUSvHdzvzW2u8u/c4L+jDjw7t
+FJHvd5Sl3qdG4bRQlule7h0xeOAnGaVsfLdpMgHgA4x7ljsEF8pjiqdBd92xlYWUYs6rTu/R2uGN+4hgjtvchSVD/SU+8xlxwD7SWbHC4RFnpKBhO8vf3QazlvUjIv5Orc7j67h+eeKaM4oBDISLuCvqsm5P9MgW+xzpJQuliTShHW5PTKBiPEwpupemsDDxLJuB1kOsQ+BUCsVCH+5KcSRlM3I0YF5n7MJEFQw6os45s17fEPUajguzQaCBIPfHQr/dDheGrhHXUoVzudLXz137Z+BUpaLHHZKDIAhthHDL0n4OzRGTTiRNk/o7/5cnhc7BXJofFXnW7JwfNLqIIxArV0Nl6PaPodwgNRMf6UM4g84jDrGuUtyIg74TQg8A32uPP18CTVO54x+z5lXMiGq6/j38xXMYyBUWC+p+sS7jCMhHOgsruvAJjzOPRUy1upAp4vPOQx4PQKEpKOsdpdu1bmoBWjca8yNI2dkAHKVNvr4AElAaNnHfqv11Qlpy
 {
  "page": {
-  "v": 11,
+  "v": 12,
   "need": 6,
-  "file": "page-11.html",
-  "sha256": "9b6a730ddb8567cd3e0f260518aa4641ad3b6d2b5f8f91f715ea9642381ec556"
+  "file": "page-12.html",
+  "sha256": "10828c567fbc2434a57e2ccd20168ea8ddddc603fb6e5483d725729c07509e14"
  },
  "app": {
-  "code": 10,
-  "name": "1.0",
-  "file": "ledger-1.0.apk",
-  "sha256": "66ce69b4117fd0d87135592098a32cb01d6d29930749c3704c52824bbd7cf003",
-  "note": "새 디자인, 놓친 결제를 문자로 채우기, 결제 창에서 분류 고치기를 더했어요."
+  "code": 11,
+  "name": "1.1",
+  "file": "ledger-1.1.apk",
+  "sha256": "43347687aca0bf38937435945a9b9b87a6d8d47fcb8177cb5964d48cf996bb4e",
+  "note": "이름을 쭉가계부로 바꾸고, 월급과 종목별 한도, 오늘 더 쓸 수 있는 돈을 더했어요."
  }
 }
