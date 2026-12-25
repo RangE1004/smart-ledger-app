@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-8cf50e0af9f2', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-2dffe356deff', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));

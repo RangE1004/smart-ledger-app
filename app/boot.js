@@ -92,14 +92,14 @@
   const old = () => kv.rv && kv.rv < +'1';
   function connect() {
     document.getElementById('cn')?.remove();
-    const on = bell(), heard = kv.heard > 0, link = 'https://range1004.github.io/smart-ledger-app/%EC%AD%89%EA%B0%80%EA%B3%84%EB%B6%80%20%EC%97%B0%EA%B2%B0.shortcut', step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
+    const pin = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000), on = bell(), heard = kv.heard > 0, link = 'https://range1004.github.io/smart-ledger-app/%EA%B0%80%EA%B3%84%EB%B6%80%20%EC%9E%90%EB%8F%99%20%EA%B8%B0%EB%A1%9D.shortcut', step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
     const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.</p>`
       + step(1, on, '알림 허용', on ? '<p class="m">켜져 있어요</p>' : '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>')
       + step(2, false, '단축어 받기', link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요. 받은 뒤 자동화를 켜고, 빠진 앱이 있으면 더해요. 이미 받았다면 건너뛰어요.</p><button class="p w" data-c="get" ${on ? '' : 'disabled'}>단축어 받기</button>` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>')
-      + step(3, heard && !old(), '단축어에 연결하기', `<p>방금 눌렀는지 물으면 확인을, 그다음 창은 모두 <b>항상 허용</b>을 눌러요. 남은 돈 알림이 뜨면 끝이에요. 지난 7일 동안 빠진 결제가 있으면 함께 채워요.</p><button class="${on ? 'p ' : ''}w" data-c="link" ${on ? '' : 'disabled'}>단축어에 연결하기</button><button class="t" data-c="code" ${on ? '' : 'disabled'}>안 열리면 연결 코드 복사</button><p class="m">이 코드가 있으면 내 가계부에 글을 보낼 수 있어요. 다른 사람에게 주지 마세요.</p>`) + '</div>', wall);
+      + step(3, heard && !old(), '단축어에 연결하기', `<p>단축어가 숫자를 물으면 아래 숫자를 적고, 그다음 창은 모두 <b>항상 허용</b>을 눌러요. 남은 돈 알림이 뜨면 끝이에요. 지난 7일 동안 빠진 결제가 있으면 함께 채워요.</p>${on ? `<p class="m" style="margin-bottom:0">기억할 숫자</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p>` : ''}<button class="${on ? 'p ' : ''}w" data-c="link" ${on ? '' : 'disabled'}>단축어에 연결하기</button><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`) + '</div>', wall);
     d.id = 'cn'; d.onclick = async e => {
       const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'x') { d.remove(); window.onPhone?.(); }
-      if (c === 'code') copy(kv.link); if (c === 'get') window.open(link); if (c === 'link') location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('쭉가계부 연결') + '&input=text&text=' + encodeURIComponent('zzuk:' + kv.link);
+      if (c === 'get') window.open(link); if (c === 'link') location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('가계부 자동 기록') + '&input=text&text=' + encodeURIComponent('zzuk:' + pin + ':' + kv.link);
       if (c === 'bell') { e.target.disabled = true; try { await subscribe(); connect(); } catch (x) { e.target.disabled = false; document.getElementById('cne').textContent = '켜지 못했어요. ' + (x.message || ''); } }
     };
     document.body.append(d);
