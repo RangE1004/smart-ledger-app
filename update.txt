@@ -1,16 +1,16 @@
-kKqUM1tHLY44Ycqy3D6Rn/igZH8IvpgJBI0h8j3OsP7RcRKyiYsQxZGQqO2UtSodRxNiaf4JG/vySi6Ptdsy6FHpYrV+wTrSWh9VBzF08EHpYwzaVl4Yp3hkYnaLmkcvvaL1KgeKONnvIrY7eVliqGznkgdeVH+NWK4CxHnxhEpQS4+R1A8k9fRgD11Uzfd+oCohNDYAqNZuRqfx1eOdP/Nw2GZo3P2GAiKavqAzKa40wg1R4/TNJKFD0T2oVTDZ/WKYNbJiUytQaucnlCXhQ9ldIqztay+v8RnzLJbzXGkHBJdvM7+10dI3aKVbIwjJSxcCKsVZNUj5rkhydEZJFkPWQdRzAuaPzTHqNBJkmYQPrZK5uTF9ZjJA3bQROPjxs7TvIspu/7rHlVjPmRiMKAVQvKxhe7MEQ7OEYh67Z6JXs8h/P+7jw2xKF83MCKDodJRyZ8ePV4pOb/s6T3lif0q+39wKLO3KW+D6pHFXUSvHdzvzW2u8u/c4L+jDjw7t
+o83PcjI3JFrsgTep3NQ8kz4Tyn7Qoc07EOKitd5CKmiMD2/us0yvv0FiNv+3HTwdwF6Oyr6SbBqldwJzGTzgc2KeG2+gcqUouupiEia/zCVFh7mryte8KCliuUG8y7MMdFhoU9QPJZFBHzU9++TSjUf16Jw+Vou9LBelUtLvxHh+dobz/QnaiFwfLNcY4w+RXs29E+aL5cj94PFltM7xvQ95U8oyOCXWMJbg4shHZG+oKhsuDoA62fjp1F5tUejEwrzUtPCXZobQ03BazS8/at2nIDYwcU09qWPsgOn7ec9qt8nBLt0sNrN8quiJPttwU/f9mdsH5jYXBBXlIOfdgBjyRQ5fcnhREhSFgYNNle7uUFxaFquLe9WervaBd/6lranM1J8LPJdGObWQoirSasYzDJIpWELnnaTYjtj+agUL9zqkbJf+sPNwLATjEvTqrrR058nHg2sy///PVh1zKOYHGfQGmLMA4H7CPrWFcGBONZavtpqBFgxDyRyGXIET
 {
  "page": {
-  "v": 11,
+  "v": 13,
   "need": 6,
-  "file": "page-11.html",
-  "sha256": "9b6a730ddb8567cd3e0f260518aa4641ad3b6d2b5f8f91f715ea9642381ec556"
+  "file": "page-13.html",
+  "sha256": "c847bef5af8772a8cf43f1f561c578889600fa54c4cfa8759bdefa8f22baba5b"
  },
  "app": {
-  "code": 10,
-  "name": "1.0",
-  "file": "ledger-1.0.apk",
-  "sha256": "66ce69b4117fd0d87135592098a32cb01d6d29930749c3704c52824bbd7cf003",
-  "note": "새 디자인, 놓친 결제를 문자로 채우기, 결제 창에서 분류 고치기를 더했어요."
+  "code": 12,
+  "name": "1.1",
+  "file": "ledger-1.1.apk",
+  "sha256": "290390d69dc776527cb80c136aa1752f95c94786edad4de8c3a572594c913632",
+  "note": "이름을 쭉가계부로 바꾸고, 월급과 종목별 한도, 오늘 남은 돈, 배달·쇼핑 앱을 열 때 알림을 더했어요."
  }
 }
