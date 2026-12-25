@@ -58,21 +58,10 @@ final class Walk: XCTestCase {
         return add(name)
     }
     func xtest0Control() { cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); print("견줌 \(share("https://app.dotflowy.com/shortcuts/Dotflowy.shortcut", "control"))"); Walk.ready = false }
+    /// 다른 앱에서 보내는 길로 넣는다. 첫 번은 미리 보기가 안 뜰 때가 있어 되풀이한다
     func test1Install() {
-        cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
-        run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
-        // 처음에는 느려서 쪽이 다 뜰 때까지 기다리고, 묻는 창이 안 나오면 다시 누른다
-        for n in 1...3 {
-            guard let e = find(safari, ["단축어 내려받기"], 60) else { shot("blank\(n)"); continue }
-            e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("ask\(n)", safari)
-            if tap(safari, ["다운로드", "Download"], 6) { break }
-        }
-        sleep(6); shot("downloaded", safari)
-        tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
-        tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(3); shot("list", safari)
-        tap(safari, ["AutoLedger"], 4, part: true)
-        if !add("safari") { safari.activate(); sleep(2); shot("again", safari); if !tap(safari, ["AutoLedger"], 4, part: true) { tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 3); sleep(2); tap(safari, ["다운로드"], 4, part: true); sleep(2); tap(safari, ["AutoLedger"], 4, part: true) }; print("두 번째 \(add("safari2"))") }
-        if !Walk.ready { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
+        cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6)
+        for n in 1...5 where !Walk.ready { print("보내기 \(n) \(share(site + "AutoLedger.shortcut", "share\(n)"))") }
         sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
     }
     func test2Play() throws {
@@ -113,5 +102,23 @@ final class Walk: XCTestCase {
         for b in web.checkBoxes.allElementsBoundByIndex + web.switches.allElementsBoundByIndex { b.tap() }
         for n in 1...6 { guard tap(web, ["동의하고 모두 켜기", "다음", "시작하기", "시작", "동의", "자동 기록 켜기", "알림 켜기"], 3) else { break }; sleep(3); shot("step\(n)", web); tap(board, ["허용", "Allow"], 3) }
         sleep(5); shot("bell", web); tap(web, ["단축어 연결"], 4, part: true); sleep(3); shot("connect", web); tap(web, ["알림 켜기"], 4); sleep(3); shot("ask", board); tap(board, ["허용", "Allow"], 5); sleep(8); shot("bell2", web)
+    }
+    /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
+    func test7Safari() {
+        cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
+        run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
+        // 처음에는 느려서 쪽이 다 뜰 때까지 기다리고, 묻는 창이 안 나오면 다시 누른다
+        for n in 1...3 {
+            guard let e = find(safari, ["단축어 내려받기"], 60) else { shot("blank\(n)"); continue }
+            e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("ask\(n)", safari)
+            if tap(safari, ["다운로드", "Download"], 6) { break }
+        }
+        sleep(6); shot("downloaded", safari)
+        tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
+        tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(3); shot("list", safari)
+        tap(safari, ["AutoLedger"], 4, part: true)
+        if !add("safari") { safari.activate(); sleep(2); shot("again", safari); if !tap(safari, ["AutoLedger"], 4, part: true) { tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 3); sleep(2); tap(safari, ["다운로드"], 4, part: true); sleep(2); tap(safari, ["AutoLedger"], 4, part: true) }; print("두 번째 \(add("safari2"))") }
+        if !Walk.ready { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
+        sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
     }
 }
