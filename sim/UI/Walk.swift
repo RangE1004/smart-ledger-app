@@ -91,6 +91,12 @@ final class Walk: XCTestCase {
         allow(70, "paid")
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
     }
+    /// lab.py가 바꿔 끼운 단축어를 돌리고 알림 센터에 남은 값을 읽는다
+    func test8Lab() {
+        cuts.launch(); sleep(5); shot("lab-lib"); cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(100, "lab")
+        XCUIDevice.shared.press(.home); sleep(1)
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("lab-center", board)
+    }
     func test6WebApp() {
         run(site + "app/"); safari.activate(); sleep(12); shot("web", safari)
         tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 5); sleep(1); tap(safari, ["공유", "ShareButton"], 5); sleep(3)
