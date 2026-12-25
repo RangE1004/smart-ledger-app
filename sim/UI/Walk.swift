@@ -66,29 +66,32 @@ final class Walk: XCTestCase {
     }
     func test2Play() throws {
         try XCTSkipUnless(Walk.ready)
-        cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(30, "play")
+        cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(60, "play")
     }
     func test3Link() throws {
         try XCTSkipUnless(Walk.ready)
         // 가짜 연결 코드. 애플이 거절하는 것까지 보면 단축어의 모든 동작이 돈 것이다
         let code = Data(#"{"to":"https://web.push.apple.com/QSIM","key":"BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM","auth":"tBHItJI5svbpez7KI4CCXg","own":"q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94","sub":"https://range1004.github.io/smart-ledger-app/app/"}"#.utf8).base64EncodedString()
         var c = URLComponents(string: "shortcuts://run-shortcut")!; c.queryItems = [.init(name: "name", value: "AutoLedger"), .init(name: "input", value: "text"), .init(name: "text", value: "zzuk:4821:" + code)]
-        run(c.string!.replacingOccurrences(of: "+", with: "%2B")); sleep(4); shot("digits", cuts); print("BOARD"); shot("digits2", board)
-        for a in [cuts, board] where a.textFields.firstMatch.exists || a.textViews.firstMatch.exists { let f = a.textFields.firstMatch.exists ? a.textFields.firstMatch : a.textViews.firstMatch; f.tap(); f.typeText("4821"); sleep(1); shot("typed"); tap(a, ["완료", "Done", "확인", "승인"], 4); break }
-        allow(75, "linked")
+        run(c.string!.replacingOccurrences(of: "+", with: "%2B"))
+        // 숫자를 묻는 창은 새 아이폰에서 30초 넘게 걸려 뜨기도 한다
+        let end = Date().addingTimeInterval(90); var typed = false
+        while !typed && Date() < end { for a in [board, cuts] where !typed && a.textFields.firstMatch.exists { let f = a.textFields.firstMatch; f.tap(); f.typeText("4821"); sleep(1); shot("typed"); typed = tap(a, ["완료", "Done", "확인", "승인"], 4) }; usleep(500_000) }
+        print("숫자 \(typed)"); XCTAssert(typed, "숫자를 묻지 않음")
+        allow(100, "linked")
     }
     func test4Automation() throws {
         try XCTSkipUnless(Walk.ready)
         cuts.terminate(); cuts.launch(); sleep(3); shot("lib", cuts)
         if !tap(cuts, ["자동화"], 3) { tap(cuts, ["BackButton", "보관함"], 3); sleep(2); shot("back", cuts); tap(cuts, ["자동화"], 4) }
         sleep(3); shot("autos", cuts)
-        for i in 0..<cuts.switches.count { let w = cuts.switches.element(boundBy: i); print("스위치 \(w.label) \(w.value ?? "")"); if (w.value as? String) == "0" { w.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap(); sleep(2); shot("on\(i)", cuts); tap(cuts, ["켜기", "활성화", "허용", "완료", "확인"], 2) } }
+        for i in 0..<cuts.switches.count { let w = cuts.switches.element(boundBy: i); print("스위치 \(w.label) \(w.value ?? "")"); if (w.value as? String) == "0" { w.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap(); sleep(2); shot("on\(i)", cuts); tap(cuts, ["켜기", "활성화", "허용", "완료", "확인"], 2) } }
         shot("autos-on", cuts)
     }
     func test5Notification() throws {
         try XCTSkipUnless(Walk.ready)
         let bank = XCUIApplication(); bank.launchArguments = ["-pay"]; bank.launch(); sleep(2); tap(board, ["허용", "Allow"], 5); sleep(1); XCUIDevice.shared.press(.home)
-        allow(70, "paid")
+        allow(150, "paid")
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
     }
     /// lab.py가 바꿔 끼운 단축어를 돌리고 알림 센터에 남은 값을 읽는다

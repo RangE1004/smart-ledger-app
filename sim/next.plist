@@ -896,7 +896,7 @@
 				<key>UUID</key>
 				<string>9E5DD3BC-B547-506C-B6B8-284660FFD982</string>
 				<key>WFNotificationActionBody</key>
-				<string>연결하고 있어요. 묻는 창은 모두 항상 허용을 눌러 주세요.</string>
+				<string>연결하고 있어요. 묻는 창은 모두 허용을 눌러 주세요.</string>
 				<key>WFNotificationActionSound</key>
 				<true/>
 				<key>WFNotificationActionTitle</key>
