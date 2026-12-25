@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-a34a8a21f64c', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-c701317a8a23', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -30,6 +30,7 @@ function work(code, st, box) {
 const keep = m => DB.tx('readwrite', (t, set) => DB.all(t.kv, kv => {
   const seen = kv.seen || [], now = Date.now(), d = /^(\d{4})-?(\d\d)-?(\d\d)[T ]?(\d\d):?(\d\d):?(\d\d)/.exec(m.id || ''), was = d ? +new Date(+d[1], d[2] - 1, +d[3], +d[4], +d[5], +d[6]) : 0;
   const at = was && was <= now + 6e4 && now - was < 40 * 864e5 ? was : now, twin = kv.mark && kv.mark.raw === m.raw && kv.mark.app === m.app && Math.abs(at - kv.mark.at) < 1e4;
+  if (kv.since && (was || now) < Math.floor(kv.since / 1e3) * 1e3) return set(false); // 모두 삭제하기 전의 글은 단축어가 다시 보내도 적지 않는다
   if (!kv.agreed || seen.includes(m.id) || twin || !RULES.keep(m.raw, RULES.chat(m.app))) return set(false);
   if (m.id) seen.push(m.id);
   t.kv.put(seen.slice(-500), 'seen'); t.kv.put({ raw: m.raw, app: m.app, at }, 'mark'); t.kv.put(now, 'heard');

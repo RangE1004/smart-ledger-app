@@ -37,7 +37,7 @@
     widget: (a, b) => { if (!kv.face || kv.face[0] !== a || kv.face[1] !== b) put({ face: [a, b] }); },
     pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a]),
     health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.heard || 0 }), booted() {}, rest() {}, apps: () => '[]',
-    tint() {}, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); })); },
+    tint() {}, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
     tidy: s => { const l = new Set(JSON.parse(s).map(String)); for (const k in photo) if (!l.has(k)) Phone.photo(+k, ''); },
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
