@@ -1,0 +1,1 @@
+{"name": "쭉가계부", "short_name": "쭉가계부", "lang": "ko", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#221f26", "theme_color": "#221f26", "icons": [{"src": "icon.png", "sizes": "1024x1024", "type": "image/png"}]}

@@ -1,0 +1,13 @@
+// tools/web.py가 Rules.java에서 만든다. 직접 고치지 않는다
+const RULES = (() => {
+  const AMOUNT = new RegExp("[0-9][0-9,]*\\s*만?\\s*원|[₩￦$€¥£]\\s*[0-9]|(?<![A-Za-z])[A-Z]{3}\\s*[0-9][0-9,.]*|[0-9][0-9,.]*\\s*[A-Z]{3}(?![A-Za-z])|[0-9]\\s*(달러|엔|유로|위안)", "");
+  const ACT = new RegExp("승인|매입|결제|출금|입금|이체|송금|취소|환불|충전|사용|납부|보냈|받았|인출|\\b(paid|payment|purchase|charged|refund(ed)?|receipt|received|sent)\\b", "i");
+  const SECRET = new RegExp("(?:인증\\s?(?:번호|코드|문자)|본인\\s?확인\\s?(?:번호|코드)|(?:보안|일회용|로그인|접속)\\s?(?:번호|코드|비밀번호)|결제\\s?확인\\s?(?:번호|코드)|ARS\\s?승인\\s?번호|비밀번호|(?<![A-Za-z])OTP(?![A-Za-z])|(?:security|verification|confirmation|authentication|one.?time)\\s?(?:code|password|passcode|pin)|passcode)[^\\d\\n]{0,10}(?:\\d{4,8}|\\d{3}[ -]\\d{3})(?![\\d,.-]|\\s*원)|(?<![\\d,.-])\\d{4,8}\\]?\\s?(?:은|는|이|가)?\\s?(?:인증\\s?(?:번호|코드)|(?:본인\\s?확인|보안|일회용)\\s?(?:번호|코드))\\s?(?:입니다|이에요|예요|(?:을|를)\\s?입력)|(?<![\\d,.-])\\d{4,8} is your (?:[a-z]+ ){0,3}(?:code|passcode|password|pin)", "i");
+  const ASK = new RegExp("인증\\s?(?:번호|코드|문자)|본인\\s?확인|(?:확인|보안|일회용|로그인|접속)\\s?(?:번호|코드)|비밀번호|ARS\\s?승인\\s?번호|인증\\s*[\\[(:]?\\s*\\d{4,8}(?![\\d,.]|\\s*원)|(?<![\\d,])\\d{4,8}\\]?\\s?(?:를|을)?\\s?입력|(?<![A-Za-z])OTP(?![A-Za-z])|(?:security|verification|confirmation|authentication|one.?time)\\s?(?:code|password|passcode|pin)|passcode", "i");
+  const FIRM = new RegExp("(?:승인|출금|입금)(?!\\s?(?:번호|요청|대기|을|를|하시|하려))|결제(?:가|를)?\\s?(?:완료|했|됐|되었)|(?<![a-z])(?:paid|sent|received|refunded)(?![a-z])", "i");
+  const SOURCE = new RegExp("(국민|KB|농협|NH|신한|삼성|현대|롯데|우리|하나|비씨|BC|씨티|수협|광주|전북|제주)\\s?(체크|신용)?\\s?(카드|은행|\\()|카카오뱅크|토스뱅크|케이뱅크|카카오페이|네이버페이|토스|IBK|기업은행|새마을금고|신협|우체국|\\[KB\\]|\\[NH\\]|저축은행|우체국|산림조합|페이코|PAYCO|SSG\\s?PAY|SSG페이|L\\.?PAY|엘페이|스마일페이|쿠페이|쿠팡페이|당근페이|제로페이|트래블월렛|지역화폐|PayPal|페이팔|Google Play|Apple|Wise|부산은행|경남은행|iM뱅크|SC제일", "i");
+  return {
+    chat: app => /메시지|메세지|문자|messages|카카오톡|kakaotalk/i.test(app || '') && !/카카오(뱅크|페이)/.test(app),
+    keep: (t, chat) => !(SECRET.test(t) || ASK.test(t) && !(FIRM.test(t) && AMOUNT.test(t))) && ACT.test(t) && AMOUNT.test(t) && (!chat || SOURCE.test(t)),
+  };
+})();
