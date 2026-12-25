@@ -1,16 +1,16 @@
-d0bLR8cjOGei1dNpRS7GYkEGgnvUrjd/4n0fA47ZKetuzYVZAZRnuwSP5WoVPKyY+p3KVcQnvWr92UTOHdfkE55qhBA3JlRWf2mUerbvZOzALCfq0Nf8u+Ga03kaVEr5IVuyhf1iPn1WbyVaOvuX3kddVEcVvIVOmpJSuoeL+ltK9jD4lEuA2N+0VAtYiMAJJK69ZePHoDr7a+Kuo9rN9AW3E0P1+Q6ZkBWgUyOkgxFb+3SpQCnJ134GDrqQKpinR+i9A/eznjkUN0kqsNt67J0ZKe0AwDdATeDb48xDmEZagynwu7GOLYip4s6Sx4x7vHSpZHBSZDI3A3k2T4UV8f7I4HV3auGIvbAbN8NK5WR51AmyJRViJK4tEEwCCGVXzomgBrvbQhAIr7ck0jijxVQu8UfI8hz6l+rujZ9kMAsnnZxgGDE7qEN+XE+U8phOWB+/94mZrs1ym9/2r2fVz5C8ORsdrseECqnZRrbwdZjxGppuENs+4VWkzIa7mBAx
+iGdrskDpnlm4s/+v6qEpzsTucQTlVnkPbn1ViXmKPwZTMLDd7j35t5dVIsqPVhqOu9SIJDr36lWBlOlQrzgW3VHFut0FBv5jTLt9uSHA910lVmMOg8/twn60LE10u8ZG1gy2TPdEzSP8GXtK9/1ko8QEW2z9YhUjG93p5KG64sBVwBHcK3A4q4LV6nh9nqf8xgcyuWh5xORHYOI1v89tE76CYc5K6JnaHtRRS0Seo+XXEJcvn2CsKTOzito/ANQPrfOCidYAwVqm5VQuPKJibAJD31lkhb6U59Sfm/uZLQZFfspIhWrwsiEk9JX382pQ78wFSiPP4mfjEJUnBpTrHyMig1NBM6QaMAxl2OHKC2fxAuNgYlLYDTxYsKVjpxPaStvmPUuaerciwOJRejw6ZaXGqZGPUVQ1f34JUQcejQQbJehaShUg82jU/ix5yZrrHI1b5MBNTYbrH4D5RgwzEHnR24xBKnyRYvONKJM+yIaj8SMcI7HjxEzPNG5U2Q+b
 {
  "page": {
-  "v": 9,
+  "v": 10,
   "need": 6,
-  "file": "page-9.html",
-  "sha256": "1ce1269f9b1d2c5a2b6d77406bb1941fe4a57c07aa2f24269b17d80938e3843f"
+  "file": "page-10.html",
+  "sha256": "ec32521bebd745b66f4899672dc403eff0bf2dbfe856f6007da76d9e253c16a6"
  },
  "app": {
-  "code": 9,
-  "name": "0.9",
-  "file": "ledger-0.9.apk",
-  "sha256": "c653897b2fe42af3a01243924aff508896763fabac54c1d6044098b1b5430bec",
-  "note": "뒤로가기 두 번으로 종료하고, 꺼진 알림을 앱이 찾아 드려요."
+  "code": 10,
+  "name": "1.0",
+  "file": "ledger-1.0.apk",
+  "sha256": "66ce69b4117fd0d87135592098a32cb01d6d29930749c3704c52824bbd7cf003",
+  "note": "새 디자인, 놓친 결제를 문자로 채우기, 결제 창에서 분류 고치기를 더했어요."
  }
 }
