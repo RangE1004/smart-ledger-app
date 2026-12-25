@@ -54,7 +54,7 @@ final class Walk: XCTestCase {
         run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
         // 처음에는 느려서 쪽이 다 뜰 때까지 기다리고, 묻는 창이 안 나오면 다시 누른다
         for n in 1...3 {
-            sleep(8); guard let e = find(safari, ["단축어 내려받기"], 30) else { continue }
+            guard let e = find(safari, ["단축어 내려받기"], 60) else { shot("blank\(n)"); continue }
             e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("ask\(n)", safari)
             if tap(safari, ["다운로드", "Download"], 6) { break }
         }

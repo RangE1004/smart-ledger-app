@@ -6,17 +6,20 @@ concurrency: { group: sim, cancel-in-progress: true }
 jobs:
   sim:
     runs-on: xcode-27
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { phone: ["iPhone 18 Pro"], part: ["단축어", "웹 앱"] } }
+    timeout-minutes: 55
+    strategy: { fail-fast: false, matrix: { include: [{ phone: "iPhone 18 Pro", part: "단축어" }, { phone: "iPhone 13 mini", part: "웹 앱" }] } }
     steps:
       - uses: actions/checkout@v5
       - run: |
           HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen; xcodebuild -version; xcrun simctl list devicetypes | grep -i 'iphone 1[2-8]\|air'
           cd sim && xcodegen -q
-          R=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;print([x["identifier"] for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]][-1])'); echo "$R"
-          U=$(xcrun simctl create test "${{ matrix.phone }}" "$R")
+          for R in $(xcrun simctl list runtimes -j | python3 -c 'import json,sys;print(*[x["identifier"] for x in json.load(sys.stdin)["runtimes"][::-1] if x["platform"]=="iOS" and x["isAvailable"]])'); do U=$(xcrun simctl create test "${{ matrix.phone }}" "$R") && break; done; echo "$R $U"
           xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
           xcrun simctl spawn $U defaults write -g AppleLanguages -array ko-KR; xcrun simctl spawn $U defaults write -g AppleLocale ko_KR; xcrun simctl shutdown $U; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
+          # 새 아이폰은 처음 몇 분 동안 단축어 앱이 목록을 만드느라 느려서, 미리 열어 두고 기다린다
+          xcrun simctl launch $U com.apple.shortcuts; xcrun simctl openurl $U https://range1004.github.io/smart-ledger-app/shortcut.html
+          xcodebuild build-for-testing -quiet -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | grep error: || true
+          for i in $(seq 20); do sleep 15; L=$(top -l 2 -n 0 -s 1 | grep 'CPU usage' | tail -1); echo "$i $L"; echo "$L" | grep -qE ' ([5-9][0-9]|100)\.[0-9]+% idle' && [ $i -gt 4 ] && break; done
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp"
-          xcodebuild test -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO $ONLY 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
-          xcrun simctl spawn $U log show --last 25m --style compact --predicate '(process CONTAINS "hortcut" OR process == "siriactionsd" OR process CONTAINS "WorkflowKit") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "import" OR eventMessage CONTAINS[c] "sign")' 2>/dev/null | cut -c1-260 | tail -120 | sed 's/^/LOG /'
+          xcodebuild test-without-building -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO $ONLY 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
+          xcrun simctl spawn $U log show --last 40m --style compact --predicate 'process == "Shortcuts" AND (eventMessage CONTAINS[c] "import" OR eventMessage CONTAINS[c] "sign" OR eventMessage CONTAINS[c] ".shortcut")' 2>/dev/null | cut -c1-400 | tail -60 | sed 's/^/LOG /'
