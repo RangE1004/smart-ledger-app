@@ -1,0 +1,20 @@
+# 가상 아이폰에서 단축어를 실제로 돌려 본다. sim/을 고쳐 올릴 때만 돈다
+name: 가상 아이폰
+on: { push: { paths: ["sim/**", ".github/workflows/sim.yml"] }, workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: sim, cancel-in-progress: true }
+jobs:
+  sim:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { phone: ["iPhone 18 Pro"] } }
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen; xcodebuild -version; xcrun simctl list devicetypes | grep -i 'iphone 1[2-8]\|air'
+          cd sim && xcodegen -q
+          R=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;print([x["identifier"] for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]][-1])'); echo "$R"
+          U=$(xcrun simctl create test "${{ matrix.phone }}" "$R")
+          xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
+          xcrun simctl spawn $U defaults write -g AppleLanguages -array ko-KR; xcrun simctl spawn $U defaults write -g AppleLocale ko_KR; xcrun simctl shutdown $U; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
+          xcodebuild test -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
