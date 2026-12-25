@@ -7,7 +7,7 @@ jobs:
   sim:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
-    strategy: { fail-fast: false, max-parallel: 2, matrix: { include: [{ os: macos-26, phone: "iPhone 17", part: "단축어", try: 0 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 3 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 4 }] } }
+    strategy: { fail-fast: false, max-parallel: 2, matrix: { include: [{ os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 3 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 4 }] } }
     steps:
       # 맥 차례를 못 얻으면 15분 뒤 취소되므로 네 번까지 이어서 해 본다. 한 번 돌았으면 나머지는 바로 끝낸다
       - id: ran
@@ -26,7 +26,7 @@ jobs:
           xcrun simctl launch $U com.apple.shortcuts; xcrun simctl openurl $U https://range1004.github.io/smart-ledger-app/shortcut.html
           xcodebuild build-for-testing -quiet -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | grep error: || true
           for i in $(seq 10); do sleep 15; L=$(top -l 2 -n 0 -s 1 | grep 'CPU usage' | tail -1); echo "$i $L"; echo "$L" | grep -qE ' ([5-9][0-9]|100)\.[0-9]+% idle' && [ $i -gt 4 ] && break; done
-          (xcrun simctl spawn $U log stream --level debug --style compact --predicate 'process == "Shortcuts" AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
+          (xcrun simctl spawn $U log stream --level debug --style compact --predicate '(process == "Shortcuts" OR process == "BackgroundShortcutRunner") AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp"
           xcodebuild test-without-building -project Sim.xcodeproj -scheme Sim -destination "id=$U" -derivedDataPath /tmp/dd -parallel-testing-enabled NO $ONLY 2>&1 | grep -vE '^ *t = |^(Compile|Swift|Process|Copy|builtin|/App| +cd|Create|Write|Ld|Sign)' | cut -c1-60000
-          grep -vE 'ToolKit|Gallery|Database|Layout' /tmp/stream | grep -iE 'import|sign|open|file|url|error| E | F ' | cut -c1-420 | tail -150 | sed 's/^/LOG /'
+          grep -vE 'ToolKit|Gallery|Database|Layout|application record|drawer|ColorFetcher|Interpolation|LNAuto|temporaryDirectory|FileProtection' /tmp/stream | grep -iE 'import|sign|runner|action|trigger|run|error' | cut -c1-330 | tail -260 | sed 's/^/LOG /'

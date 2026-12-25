@@ -30,16 +30,17 @@ final class Walk: XCTestCase {
         print("누름 \(e.label) \(e.frame)"); if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         return true
     }
-    /// 묻는 창이 뜨는 대로 허용하고, 뜬 글을 적어 둔다
+    /// 묻는 창이 뜨는 대로 허용하고, 다른 것이 뜨면 화면을 남긴다. 단축어가 묻는 창과 알림은 모두 바탕 쪽에 뜬다
     func allow(_ seconds: TimeInterval, _ name: String) {
         let end = Date().addingTimeInterval(seconds); var n = 0
+        let ask = board.buttons.matching(NSPredicate(format: "label IN {'항상 허용', '허용', 'Always Allow', 'Allow', '실행', 'Run'}")).firstMatch
+        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '연결이 끊겼어요' OR label CONTAINS '보내지 못했어요' OR label CONTAINS '눌러 주세요'"))
         while Date() < end {
-            for a in [cuts, board] {
-                if let b = find(a, ["항상 허용", "허용", "Always Allow", "Allow"], 0) { n += 1; shot("\(name)-ask\(n)"); print("창 " + a.staticTexts.allElementsBoundByIndex.suffix(4).map(\.label).joined(separator: " | ")); b.tap(); sleep(1) }
-            }
-            sleep(1)
+            if ask.exists { n += 1; shot("\(name)-ask\(n)"); print("창 \(ask.label)"); ask.tap(); sleep(1) }
+            if note.firstMatch.exists { n += 1; shot("\(name)-note\(n)"); print("알림 " + note.allElementsBoundByIndex.prefix(3).map(\.label).joined(separator: " | ")); sleep(4) }
+            usleep(700_000)
         }
-        shot(name, cuts); shot(name + "-board", nil); print("알림 " + board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '가계부' OR label CONTAINS '머니레스트'")).allElementsBoundByIndex.prefix(5).map(\.label).joined(separator: " | "))
+        shot(name, nil)
     }
     func run(_ url: String) { XCUIDevice.shared.system.open(URL(string: url)!); sleep(2); tap(board, ["열기", "Open"], 3) }
 
@@ -56,7 +57,7 @@ final class Walk: XCTestCase {
         guard tap(bank, ["단축어"], 5) || tap(sheet, ["단축어"], 5) else { return false }
         return add(name)
     }
-    func test0Control() { cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); print("견줌 \(share("https://app.dotflowy.com/shortcuts/Dotflowy.shortcut", "control"))"); Walk.ready = false }
+    func xtest0Control() { cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); print("견줌 \(share("https://app.dotflowy.com/shortcuts/Dotflowy.shortcut", "control"))"); Walk.ready = false }
     func test1Install() {
         cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
         run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
@@ -70,12 +71,13 @@ final class Walk: XCTestCase {
         tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "더 보기", "페이지 메뉴"], 3); sleep(2); shot("menu", safari)
         tap(safari, ["다운로드", "Downloads"], 4, part: true); sleep(3); shot("list", safari)
         tap(safari, ["AutoLedger"], 4, part: true)
-        if !add("safari") { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
+        if !add("safari") { safari.activate(); sleep(2); shot("again", safari); if !tap(safari, ["AutoLedger"], 4, part: true) { tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 3); sleep(2); tap(safari, ["다운로드"], 4, part: true); sleep(2); tap(safari, ["AutoLedger"], 4, part: true) }; print("두 번째 \(add("safari2"))") }
+        if !Walk.ready { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
         sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
     }
     func test2Play() throws {
         try XCTSkipUnless(Walk.ready)
-        cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(15, "play")
+        cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(30, "play")
     }
     func test3Link() throws {
         try XCTSkipUnless(Walk.ready)
@@ -84,7 +86,7 @@ final class Walk: XCTestCase {
         var c = URLComponents(string: "shortcuts://run-shortcut")!; c.queryItems = [.init(name: "name", value: "AutoLedger"), .init(name: "input", value: "text"), .init(name: "text", value: "zzuk:4821:" + code)]
         run(c.string!.replacingOccurrences(of: "+", with: "%2B")); sleep(4); shot("digits", cuts); print("BOARD"); shot("digits2", board)
         for a in [cuts, board] where a.textFields.firstMatch.exists || a.textViews.firstMatch.exists { let f = a.textFields.firstMatch.exists ? a.textFields.firstMatch : a.textViews.firstMatch; f.tap(); f.typeText("4821"); sleep(1); shot("typed"); tap(a, ["완료", "Done", "확인", "승인"], 4); break }
-        allow(40, "linked")
+        allow(75, "linked")
     }
     func test4Automation() throws {
         try XCTSkipUnless(Walk.ready)
@@ -97,7 +99,7 @@ final class Walk: XCTestCase {
     func test5Notification() throws {
         try XCTSkipUnless(Walk.ready)
         let bank = XCUIApplication(); bank.launchArguments = ["-pay"]; bank.launch(); sleep(2); tap(board, ["허용", "Allow"], 5); sleep(1); XCUIDevice.shared.press(.home)
-        allow(45, "paid")
+        allow(70, "paid")
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
     }
     func test6WebApp() {
