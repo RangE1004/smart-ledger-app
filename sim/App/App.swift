@@ -10,6 +10,7 @@ import UserNotifications
         }
         guard ProcessInfo.processInfo.arguments.contains("-pay"), (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true else { return }
         let c = UNMutableNotificationContent(); c.title = "토스"; c.body = "김밥천국에서 6,300원 결제했어요"
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "pay", content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false)))
+        // 가상 아이폰은 알림을 자동화에 넘기지 않고 지나칠 때가 있어 세 번 띄운다
+        for (i, t) in [10.0, 45, 80].enumerated() { try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "pay\(i)", content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: t, repeats: false))) }
     } } }
 }

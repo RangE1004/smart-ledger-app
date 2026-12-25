@@ -34,7 +34,7 @@ final class Walk: XCTestCase {
     func allow(_ seconds: TimeInterval, _ name: String) {
         let end = Date().addingTimeInterval(seconds); var n = 0
         let ask = board.buttons.matching(NSPredicate(format: "label IN {'항상 허용', '허용', 'Always Allow', 'Allow', '실행', 'Run'}")).firstMatch
-        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '연결이 끊겼어요' OR label CONTAINS '보내지 못했어요' OR label CONTAINS '눌러 주세요' OR label CONTAINS '눌러 주세요.'"))
+        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '연결이 끊겼어요' OR label CONTAINS '보내지 못했어요' OR label CONTAINS '눌러 주세요' OR label CONTAINS '연결했어요'"))
         while Date() < end {
             if ask.exists { n += 1; shot("\(name)-ask\(n)"); print("창 \(ask.label) " + board.alerts.staticTexts.allElementsBoundByIndex.prefix(2).map(\.label).joined(separator: " | ")); ask.tap(); sleep(1) }
             if note.firstMatch.exists { n += 1; shot("\(name)-note\(n)"); print("알림 " + note.allElementsBoundByIndex.prefix(3).map(\.label).joined(separator: " | ")); sleep(4) }
@@ -82,7 +82,7 @@ final class Walk: XCTestCase {
     }
     func test4Automation() throws {
         try XCTSkipUnless(Walk.ready)
-        cuts.terminate(); cuts.launch(); sleep(3); shot("lib", cuts)
+        cuts.activate(); sleep(3); shot("lib", cuts)
         if !tap(cuts, ["자동화"], 3) { tap(cuts, ["BackButton", "보관함"], 3); sleep(2); shot("back", cuts); tap(cuts, ["자동화"], 4) }
         sleep(3); shot("autos", cuts)
         for i in 0..<cuts.switches.count { let w = cuts.switches.element(boundBy: i); print("스위치 \(w.label) \(w.value ?? "")"); if (w.value as? String) == "0" { w.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap(); sleep(2); shot("on\(i)", cuts); tap(cuts, ["켜기", "활성화", "허용", "완료", "확인"], 2) } }
@@ -91,7 +91,7 @@ final class Walk: XCTestCase {
     func test5Notification() throws {
         try XCTSkipUnless(Walk.ready)
         let bank = XCUIApplication(); bank.launchArguments = ["-pay"]; bank.launch(); sleep(2); tap(board, ["허용", "Allow"], 5); sleep(1); XCUIDevice.shared.press(.home)
-        allow(120, "paid")
+        allow(150, "paid")
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
     }
     func test6WebApp() {

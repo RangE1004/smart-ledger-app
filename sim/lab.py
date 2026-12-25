@@ -6,7 +6,7 @@ def pay(acts):
     """가상 아이폰은 알림 글을 넘겨주지 못한다(UserNotificationEntity 오류). 그래서 연결한 뒤의 자동 실행에는 결제 글이 온 것처럼 넣어 나머지를 시험한다"""
     key = {'WFStoredContentKey': 'lab', 'WFStoredContentGlobalValue': False}; u = str(uuid.uuid4()).upper()
     i = next(i for i, a in enumerate(acts) if 'WFNotificationTrigger' in str(a)); acts[i]['WFWorkflowActionParameters']['WFTextActionText'] = {'Value': {'string': '\ufffc\n', 'attachmentsByRange': {'{0, 1}': {'Type': 'ActionOutput', 'OutputUUID': u, 'OutputName': 'lab'}}}, 'WFSerializationType': 'WFTextTokenString'}
-    j = next(i for i, a in enumerate(acts) if a['WFWorkflowActionIdentifier'] == ID + 'notification' and '연결하고 있어요' in str(a))
+    j = next(i for i, a in enumerate(acts) if a['WFWorkflowActionIdentifier'] == ID + 'setstoredcontent' and a['WFWorkflowActionParameters']['WFStoredContentKey'] == 'sent') + 1
     acts.insert(j, {'WFWorkflowActionIdentifier': ID + 'setstoredcontent', 'WFWorkflowActionParameters': {**key, 'WFInput': '토스\n김밥천국에서 6,300원 결제했어요', 'UUID': str(uuid.uuid4()).upper()}})
     acts.insert(i, {'WFWorkflowActionIdentifier': ID + 'getstoredcontent', 'WFWorkflowActionParameters': {**key, 'UUID': u}}); return acts
 

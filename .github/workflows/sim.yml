@@ -34,6 +34,6 @@ jobs:
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp -skip-testing:UI/Walk/test7Safari"
           [ -n "$NEXT" ] && ONLY="$ONLY -skip-testing:UI/Walk/test1Install"
           run $ONLY
-          date; grep -a 'WFTextActionText = "[^<]' /tmp/stream | cut -c1-3000 | tail -120 | sed 's/^/TXT /'; grep -aE 'Started workflow run|hydrate' /tmp/stream | cut -c1-400 | tail -20 | sed 's/^/TRG /'
+          date; grep -a 'WFTextActionText = "[^<]' /tmp/stream | cut -c1-3000 | tail -120 | sed 's/^/TXT /'; grep -aE 'Started workflow run|hydrate|egistered trigger|Registering trigger|Received.*event' /tmp/stream | cut -c1-400 | tail -40 | sed 's/^/TRG /'
           grep -a -A3 -E '(WFTextAction|WFDownloadURLAction|WFGetDictionaryValueAction).*finished with|WFWebView|rror Domain' /tmp/stream | cut -c1-500 | tail -120 | sed 's/^/WEB /'
           grep -vE 'ToolKit|Gallery|Database|Layout|ActionRegistry|Apple Intelligence|availab|Memory Creation|AppIntents|application record|drawer|ColorFetcher|Interpolation|LNAuto|temporaryDirectory|FileProtection' /tmp/stream | grep -iE 'import|sign|runner|action|trigger|run|error' | cut -c1-330 | tail -150 | sed 's/^/LOG /'
