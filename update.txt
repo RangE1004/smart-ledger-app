@@ -1,16 +1,16 @@
-U4IcXrD67uKB4VT0voqiA89Z0DGycJI8gEISCbqmOOM3OZ9xSJdEQ5fGOYkFOj4ozCREIDPxkQAmN3vflo7dFJiZGqbOkU01C3WrNCBC8dIALYgv9rZSTbNPG7AGzrC1E8ruBD3AjgYzcyJStKeoirfwIskmU0/2ISQiimXbJArwh90chjZZrG5ENLjZkEYKjbN6RAiMCak0Rme2i+3JEX+M0GxFtdznlbuJtsXd5RlsrQIok4PFIqPX78wsHdJc95frvwDWqJmc7mppTuve6LaJnhydl+GQJyR/khuQtoxRel6ZGe0i3nvDE27l9KDEiFJqs2BUDAL9QkABrdANLyPbkL9YPc1Tzn5JoT5R0TZUYiCsDb9X2zLTQsvamGl6FczCzm1pY4PvqrTLfcnSNOySLrnEicmeOU8BF/3Lm6d3vX8N61cjvnmzetTcDq0YIypfsS7GkC5mooN+sCwrhDYi5r3BZEsjWn8DTYwOeu6yDxfG6P5sr3XGGU0zg7DE
+TWD4xWgFa5JJrY1HvMP3F29Xx5dh3PLxAKPUJ6jeGxirWQT/G+K9lmApTl+loRusd/TqNX7tPVgz8k88tZfFRWm96rwe7ky+uNzAnRA2xFadpNl47eJdRJ4OSIrLLC4l73AKLP9500ZjlsLeu7DMGKaVFwVMxNgWlK/7KDwxSjUZuGzaEhNFK4TSJLOscGE0xGdkOe7MB2hKtb4bk36P3A2XcGKvlbd9r5WaLUiZWvBldW0OoqHdeq8SdF31xs8+NpHq+8ENdq248OggYUffdpAjLFtCMOebR9lhqionr1LgrBu/HWB5Fxaz0dUfB95d+71s2QGjiLJAOrqEhy4s/xhcgWyztxcSKt9RsfFrQ7AqPnwfmSxTFKc9VstMztedH8MQfWa7Cw3N7V8psbOhs9SrWA1NWfUa6Q26Z4hBgp0mI2iE3COfGaCAUXrciEI4u2B0RZmhdgrQGM4ShJ+XGfdo809qv6+Yz8x2I66QmbpwcEHfjgLTtiaLkvqRY5UH
 {
  "page": {
-  "v": 7,
+  "v": 8,
   "need": 6,
-  "file": "page-7.html",
-  "sha256": "dad8fc7aad9830fcf184a12f9c920612478af9bb5f5a9e3b5dc018c6508ba1cf"
+  "file": "page-8.html",
+  "sha256": "5a5c4ec6d71c3ced471e703546e50651cad7af9e33837308e80e0c2330ffed27"
  },
  "app": {
-  "code": 7,
-  "name": "0.7",
-  "file": "ledger-0.7.apk",
-  "sha256": "7d5b0f52fa05a66dbaea89e24e6030feb444f5145569f91dc3a0713d022e067f",
-  "note": "권한 창이 한 번에 뜨고 앱이 더 빨라져요. 내역은 그대로예요."
+  "code": 8,
+  "name": "0.8",
+  "file": "ledger-0.8.apk",
+  "sha256": "d30df71edc2ad5bd974af6d4ce3263010a0c1cfa953dbc64d75c91aeb1a691f7",
+  "note": "화면을 새로 디자인하고, 결제하면 아래에 잠깐 알려 드려요."
  }
 }
