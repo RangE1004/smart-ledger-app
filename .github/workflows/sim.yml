@@ -5,12 +5,18 @@ permissions: { contents: read }
 concurrency: { group: sim, cancel-in-progress: true }
 jobs:
   sim:
-    runs-on: xcode-27
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { include: [{ phone: "iPhone 18 Pro", part: "단축어" }] } }
+    strategy: { fail-fast: false, max-parallel: 2, matrix: { include: [{ os: macos-26, phone: "iPhone 17", part: "단축어", try: 0 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 3 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "단축어", try: 4 }] } }
     steps:
+      # 맥 차례를 못 얻으면 15분 뒤 취소되므로 네 번까지 이어서 해 본다. 한 번 돌았으면 나머지는 바로 끝낸다
+      - id: ran
+        uses: actions/cache@v4
+        with: { path: /tmp/ran, key: "ran-${{ github.run_id }}-${{ matrix.os }}" }
+      - run: mkdir -p /tmp/ran && touch /tmp/ran/x
       - uses: actions/checkout@v5
-      - run: |
+      - if: steps.ran.outputs.cache-hit != 'true'
+        run: |
           HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen; xcodebuild -version; xcrun simctl list devicetypes | grep -i 'iphone 1[2-8]\|air'
           cd sim && xcodegen -q
           for R in $(xcrun simctl list runtimes -j | python3 -c 'import json,sys;print(*[x["identifier"] for x in json.load(sys.stdin)["runtimes"][::-1] if x["platform"]=="iOS" and x["isAvailable"]])'); do U=$(xcrun simctl create test "${{ matrix.phone }}" "$R") && break; done; echo "$R $U"
