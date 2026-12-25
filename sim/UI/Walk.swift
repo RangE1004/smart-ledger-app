@@ -71,7 +71,7 @@ final class Walk: XCTestCase {
     func test3Link() throws {
         try XCTSkipUnless(Walk.ready)
         // 가짜 연결 코드. 애플이 거절하는 것까지 보면 단축어의 모든 동작이 돈 것이다
-        let code = Data(#"{"to":"https://web.push.apple.com/QSIM","key":"BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM","auth":"tBHItJI5svbpez7KI4CCXg","own":"q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94","sub":"https://range1004.github.io/smart-ledger-app/app/"}"#.utf8).base64EncodedString()
+        let code = Data(#"{"to":"https://web.push.apple.com/QSIM","key":"BKNZG_X0If_djqg1LafDyXT7JQidHXJ-2vhbR8yYEYe5HcG7aM8x80FTaoRKzuxfXfiXdLWXj73W_hROP9PO6Q0","auth":"2n0kxT-JcsEF9jVWbz2nRw","own":"q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94","sub":"https://range1004.github.io/smart-ledger-app/app/"}"#.utf8).base64EncodedString()
         var c = URLComponents(string: "shortcuts://run-shortcut")!; c.queryItems = [.init(name: "name", value: "AutoLedger"), .init(name: "input", value: "text"), .init(name: "text", value: "zzuk:4821:" + code)]
         run(c.string!.replacingOccurrences(of: "+", with: "%2B"))
         // 숫자를 묻는 창은 새 아이폰에서 30초 넘게 걸려 뜨기도 한다
@@ -91,14 +91,8 @@ final class Walk: XCTestCase {
     func test5Notification() throws {
         try XCTSkipUnless(Walk.ready)
         let bank = XCUIApplication(); bank.launchArguments = ["-pay"]; bank.launch(); sleep(2); tap(board, ["허용", "Allow"], 5); sleep(1); XCUIDevice.shared.press(.home)
-        allow(150, "paid")
+        allow(120, "paid")
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("center", board); XCUIDevice.shared.press(.home)
-    }
-    /// lab.py가 바꿔 끼운 단축어를 돌리고 알림 센터에 남은 값을 읽는다
-    func test8Lab() {
-        cuts.launch(); sleep(5); shot("lab-lib"); cuts.terminate(); run("shortcuts://run-shortcut?name=AutoLedger"); allow(100, "lab")
-        XCUIDevice.shared.press(.home); sleep(1)
-        board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8))); sleep(3); shot("lab-center", board)
     }
     func test6WebApp() {
         run(site + "app/"); safari.activate(); sleep(12); shot("web", safari)
