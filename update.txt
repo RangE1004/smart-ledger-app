@@ -1,16 +1,16 @@
-TWD4xWgFa5JJrY1HvMP3F29Xx5dh3PLxAKPUJ6jeGxirWQT/G+K9lmApTl+loRusd/TqNX7tPVgz8k88tZfFRWm96rwe7ky+uNzAnRA2xFadpNl47eJdRJ4OSIrLLC4l73AKLP9500ZjlsLeu7DMGKaVFwVMxNgWlK/7KDwxSjUZuGzaEhNFK4TSJLOscGE0xGdkOe7MB2hKtb4bk36P3A2XcGKvlbd9r5WaLUiZWvBldW0OoqHdeq8SdF31xs8+NpHq+8ENdq248OggYUffdpAjLFtCMOebR9lhqionr1LgrBu/HWB5Fxaz0dUfB95d+71s2QGjiLJAOrqEhy4s/xhcgWyztxcSKt9RsfFrQ7AqPnwfmSxTFKc9VstMztedH8MQfWa7Cw3N7V8psbOhs9SrWA1NWfUa6Q26Z4hBgp0mI2iE3COfGaCAUXrciEI4u2B0RZmhdgrQGM4ShJ+XGfdo809qv6+Yz8x2I66QmbpwcEHfjgLTtiaLkvqRY5UH
+d0bLR8cjOGei1dNpRS7GYkEGgnvUrjd/4n0fA47ZKetuzYVZAZRnuwSP5WoVPKyY+p3KVcQnvWr92UTOHdfkE55qhBA3JlRWf2mUerbvZOzALCfq0Nf8u+Ga03kaVEr5IVuyhf1iPn1WbyVaOvuX3kddVEcVvIVOmpJSuoeL+ltK9jD4lEuA2N+0VAtYiMAJJK69ZePHoDr7a+Kuo9rN9AW3E0P1+Q6ZkBWgUyOkgxFb+3SpQCnJ134GDrqQKpinR+i9A/eznjkUN0kqsNt67J0ZKe0AwDdATeDb48xDmEZagynwu7GOLYip4s6Sx4x7vHSpZHBSZDI3A3k2T4UV8f7I4HV3auGIvbAbN8NK5WR51AmyJRViJK4tEEwCCGVXzomgBrvbQhAIr7ck0jijxVQu8UfI8hz6l+rujZ9kMAsnnZxgGDE7qEN+XE+U8phOWB+/94mZrs1ym9/2r2fVz5C8ORsdrseECqnZRrbwdZjxGppuENs+4VWkzIa7mBAx
 {
  "page": {
-  "v": 8,
+  "v": 9,
   "need": 6,
-  "file": "page-8.html",
-  "sha256": "5a5c4ec6d71c3ced471e703546e50651cad7af9e33837308e80e0c2330ffed27"
+  "file": "page-9.html",
+  "sha256": "1ce1269f9b1d2c5a2b6d77406bb1941fe4a57c07aa2f24269b17d80938e3843f"
  },
  "app": {
-  "code": 8,
-  "name": "0.8",
-  "file": "ledger-0.8.apk",
-  "sha256": "d30df71edc2ad5bd974af6d4ce3263010a0c1cfa953dbc64d75c91aeb1a691f7",
-  "note": "화면을 새로 디자인하고, 결제하면 아래에 잠깐 알려 드려요."
+  "code": 9,
+  "name": "0.9",
+  "file": "ledger-0.9.apk",
+  "sha256": "c653897b2fe42af3a01243924aff508896763fabac54c1d6044098b1b5430bec",
+  "note": "뒤로가기 두 번으로 종료하고, 꺼진 알림을 앱이 찾아 드려요."
  }
 }
