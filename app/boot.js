@@ -89,7 +89,7 @@
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
   async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('단축어도 새 판이 나왔어요. 단축어에 연결하기를 한 번 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
-  const old = () => kv.rv && kv.rv < +'1';
+  const old = () => kv.rv && kv.rv < +'2';
   function connect() {
     document.getElementById('cn')?.remove();
     const pin = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000), on = bell(), heard = kv.heard > 0, link = 'https://range1004.github.io/smart-ledger-app/AutoLedger.shortcut', apple = link.startsWith('https://www.icloud.com/'), page = new URL('../shortcut.html', location.href).href, step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
@@ -97,7 +97,7 @@
       + step(1, on, '알림 허용', on ? '<p class="m">켜져 있어요</p>' : '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>')
       + step(2, false, '단축어 받기', link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요. 이미 받았다면 건너뛰어요.</p><button class="p w" data-c="get" ${on ? '' : 'disabled'}>단축어 받기</button>${apple ? '' : `<button class="t" data-c="addr" ${on ? '' : 'disabled'}>안 열리면 주소 복사</button><p class="m">사파리가 열려요. 복사했다면 사파리 주소 칸에 붙여 넣어요.</p>`}` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>')
       + (link ? step(3, false, '자동화 켜기', '<p>단축어 앱의 <b>자동화</b> 목록에서 <b>AutoLedger</b> 옆 스위치를 켜요. 은행·카드 앱 알림과 "원"이 든 메시지는 꼭 켜고, 나머지는 필요하면 켜요. 스위치가 안 보이면 단축어를 길게 눌러 <b>편집</b>을 열고, 알림이나 메시지 옆 화살표를 눌러 <b>자동화</b>를 켜요.</p><p class="m">잠긴 동안에도 적히게 편집 화면의 ⓘ에서 개인정보 보호를 열고, 잠겨 있을 때 실행하는 설정이 켜져 있는지 봐요.</p>') : '')
-      + step(link ? 4 : 3, heard && !old(), '단축어에 연결하기', `<p>단축어가 숫자를 물으면 아래 숫자를 적고, 그다음 창은 모두 <b>항상 허용</b>을 눌러요. 남은 돈 알림이 뜨면 끝이에요. 지난 7일 동안 빠진 결제가 있으면 함께 채워요.</p>${on ? `<p class="m" style="margin-bottom:0">기억할 숫자</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p>` : ''}<button class="${on ? 'p ' : ''}w" data-c="link" ${on ? '' : 'disabled'}>단축어에 연결하기</button><p class="m">"파일이 존재하지 않습니다"가 뜨면 단축어 앱에서 단축어 이름을 <b>AutoLedger</b>로 바꿔요.</p><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`) + '</div>', wall);
+      + step(link ? 4 : 3, heard && !old(), '단축어에 연결하기', `<p>단축어가 숫자를 물으면 아래 숫자를 적고, 그다음 창은 모두 <b>항상 허용</b>을 눌러요. 남은 돈 알림이 뜨면 끝이에요. 지난 7일 동안 빠진 결제가 있으면 함께 채워요.</p>${on ? `<p class="m" style="margin-bottom:0">기억할 숫자</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p>` : ''}<button class="${on ? 'p ' : ''}w" data-c="link" ${on ? '' : 'disabled'}>단축어에 연결하기</button><p class="m">"존재하지 않습니다"라고 뜨면 예전 단축어예요. 단축어 앱에서 <b>AutoLedger</b>와 <b>가계부 자동 기록</b>을 지우고 2번부터 다시 해요.</p><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`) + '</div>', wall);
     d.id = 'cn'; d.onclick = async e => {
       const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'x') { d.remove(); window.onPhone?.(); }
       if (c === 'get') apple ? window.open(link) : location.href = 'x-safari-' + page; if (c === 'addr') copy(page); // 홈 화면 앱 안에서는 파일을 받지 못하고 흰 화면만 나와서 사파리로 보낸다
