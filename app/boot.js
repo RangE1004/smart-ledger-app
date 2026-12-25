@@ -92,7 +92,7 @@
   const old = () => kv.rv && kv.rv < +'1';
   function connect() {
     document.getElementById('cn')?.remove();
-    const on = bell(), heard = kv.heard > 0, link = '', step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
+    const on = bell(), heard = kv.heard > 0, link = 'https://range1004.github.io/smart-ledger-app/%EC%AD%89%EA%B0%80%EA%B3%84%EB%B6%80%20%EC%97%B0%EA%B2%B0.shortcut', step = (n, ok, t, b) => `<div class="c"><h2>${n}. ${t}${ok ? ' ✓' : ''}</h2>${b}</div>`;
     const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.</p>`
       + step(1, on, '알림 허용', on ? '<p class="m">켜져 있어요</p>' : '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>')
       + step(2, false, '단축어 받기', link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요. 받은 뒤 자동화를 켜고, 빠진 앱이 있으면 더해요. 이미 받았다면 건너뛰어요.</p><button class="p w" data-c="get" ${on ? '' : 'disabled'}>단축어 받기</button>` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>')
