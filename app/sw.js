@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-2dffe356deff', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-076f67bb79b5', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -59,11 +59,11 @@ async function write() {
 async function got(m) {
   const show = (t, b, tag) => registration.showNotification(t, { body: b || '', icon: 'icon.png', tag, lang: 'ko' });
   if (m?.rv) await DB.set({ rv: m.rv }).catch(() => {});
-  if (!m) return show('쭉가계부', '받은 알림을 읽지 못했어요');
+  if (!m) return show('머니레스트', '받은 알림을 읽지 못했어요');
   try {
     const neu = m.raw ? await keep(m) : false, r = await asked() || await write();
     // 애플은 받은 뒤 아무 알림도 띄우지 않는 앱의 연결을 끊는다. 그래서 적을 것이 없어도 남은 돈을 보여 준다
-    if (r.lock) await show(neu && r.bells.length ? r.bells[0][0] : '쭉가계부', '앱을 열어 확인하세요');
+    if (r.lock) await show(neu && r.bells.length ? r.bells[0][0] : '머니레스트', '앱을 열어 확인하세요');
     else if (neu && r.bells.length) for (const b of r.bells) await show(b[0], b[1]);
     else { const [sum, note] = r.face || ['', '']; await show('돈 쓰기 전에', !sum ? '가계부를 열면 남은 돈이 채워져요' : (sum.endsWith(' 넘음') ? `오늘 ${sum.slice(0, -3)} 넘게 썼어요` : sum.startsWith('오늘') ? `${sum} 남았어요` : `${sum} 썼어요`) + '\n' + note, 'left'); }
   } catch (e) { await show('결제를 받았지만 아직 적지 못했어요', '가계부를 열면 다시 적어요'); }

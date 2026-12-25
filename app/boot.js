@@ -5,8 +5,8 @@
   // 사파리와 홈 화면 앱은 저장하는 곳이 달라서, 사파리에서는 가계부를 열지 않고 넣는 방법만 보여 준다
   if (!installed) {
     document.getElementById('boot')?.remove();
-    document.body.append(el(`<div class="w"><h2 style="font-size:1.6rem">쭉가계부를 홈 화면에 넣어 주세요</h2><p class="m">넣고 나면 앱처럼 아이콘을 눌러 열 수 있어요.</p><div class="c" style="margin-top:20px"><ol style="padding-left:1.3em;margin:0;line-height:2">
-      <li>사파리에서 이 화면을 열어요</li><li><b>공유</b> 단추를 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요. <b>웹 앱으로 열기</b>가 보이면 켜 둬요</li><li>홈 화면에 생긴 <b>쭉가계부</b>를 열어요</li></ol></div><p class="m">카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 사파리로 열어 주세요.</p></div>`, wall));
+    document.body.append(el(`<div class="w"><h2 style="font-size:1.6rem">머니레스트를 홈 화면에 넣어 주세요</h2><p class="m">넣고 나면 앱처럼 아이콘을 눌러 열 수 있어요.</p><div class="c" style="margin-top:20px"><ol style="padding-left:1.3em;margin:0;line-height:2">
+      <li>사파리에서 이 화면을 열어요</li><li><b>공유</b> 단추를 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요. <b>웹 앱으로 열기</b>가 보이면 켜 둬요</li><li>홈 화면에 생긴 <b>머니레스트</b>를 열어요</li></ol></div><p class="m">카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 사파리로 열어 주세요.</p></div>`, wall));
     return;
   }
   const say = t => { const n = el(t, 'position:fixed;left:16px;right:16px;bottom:100px;z-index:100;padding:14px 18px;border-radius:16px;background:var(--pb);color:var(--pt)'); n.role = 'status'; document.body.append(n); setTimeout(() => n.remove(), 5000); };
@@ -57,19 +57,19 @@
   });
 
   // ---- 화면 잠금. Face ID나 암호로 아이폰 주인인지 확인하는 패스키를 쓴다. 화면을 가리는 용도이고 내역을 암호로 바꾸지는 않는다
-  let shut = false; const me = { rp: { name: '쭉가계부', id: location.hostname }, user: { id: new Uint8Array([1]), name: '화면 잠금', displayName: '쭉가계부 화면 잠금' } }, salt = () => crypto.getRandomValues(new Uint8Array(32));
+  let shut = false; const me = { rp: { name: '머니레스트', id: location.hostname }, user: { id: new Uint8Array([1]), name: '화면 잠금', displayName: '머니레스트 화면 잠금' } }, salt = () => crypto.getRandomValues(new Uint8Array(32));
   async function lock(b) {
     const box = () => document.getElementById('lkc');
     if (!b) { if (!await prove()) { box().checked = true; return; } put({ lock: undefined }); return; }
     try {
       const c = await navigator.credentials.create({ publicKey: { ...me, challenge: salt(), pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' } } });
-      put({ lock: c.rawId }); say('화면을 잠갔어요. 암호 앱에서 쭉가계부 패스키를 지우면 열 수 없으니 백업해 두세요.');
+      put({ lock: c.rawId }); say('화면을 잠갔어요. 암호 앱에서 머니레스트 패스키를 지우면 열 수 없으니 백업해 두세요.');
     } catch { box().checked = false; say('잠금을 켜지 못했어요. 아이폰 암호와 Face ID를 확인해 주세요.'); }
   }
   const prove = () => navigator.credentials.get({ publicKey: { challenge: salt(), rpId: location.hostname, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: kv.lock }] } }).then(() => true, () => false);
   function shield() {
     if (!kv.lock || shut) return; shut = true;
-    const d = el('<div class="mid" style="margin-top:32vh"><h2>쭉가계부가 잠겨 있어요</h2><button class="p" id="lko">잠금 풀기</button></div>', wall + ';z-index:101'); d.id = 'cv';
+    const d = el('<div class="mid" style="margin-top:32vh"><h2>머니레스트가 잠겨 있어요</h2><button class="p" id="lko">잠금 풀기</button></div>', wall + ';z-index:101'); d.id = 'cv';
     d.querySelector('#lko').onclick = async () => { if (await prove()) { shut = false; d.remove(); } }; document.body.append(d);
   }
   if (Date.now() - (sessionStorage.getItem('opened') || 0) > 1e4) shield();
@@ -80,7 +80,7 @@
   const bell = () => 'Notification' in window && Notification.permission === 'granted' && !!kv.link;
   async function subscribe() {
     if (!('PushManager' in window)) throw Error('iOS를 새 판으로 올려 주세요');
-    if (await Notification.requestPermission() !== 'granted') throw Error('설정 앱의 알림에서 쭉가계부를 켜 주세요');
+    if (await Notification.requestPermission() !== 'granted') throw Error('설정 앱의 알림에서 머니레스트를 켜 주세요');
     const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
     const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), own = (await crypto.subtle.exportKey('jwk', k.privateKey)).d, pub = await crypto.subtle.exportKey('raw', k.publicKey);
     const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
