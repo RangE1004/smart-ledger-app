@@ -95,7 +95,7 @@ final class Walk: XCTestCase {
         sleep(4); board.activate(); let icon = board.icons["머니레스트"].firstMatch; print("아이콘 \(icon.waitForExistence(timeout: 15))"); shot("icon")
         icon.tap(); sleep(10); shot("webapp", web)
         for b in web.checkBoxes.allElementsBoundByIndex + web.switches.allElementsBoundByIndex { b.tap() }
-        for n in 1...6 { guard tap(web, ["다음", "동의하고 시작", "시작하기", "시작", "동의", "자동 기록 켜기", "알림 켜기"], 3) else { break }; sleep(3); shot("step\(n)", web); tap(board, ["허용", "Allow"], 3) }
+        for n in 1...6 { guard tap(web, ["동의하고 모두 켜기", "다음", "시작하기", "시작", "동의", "자동 기록 켜기", "알림 켜기"], 3) else { break }; sleep(3); shot("step\(n)", web); tap(board, ["허용", "Allow"], 3) }
         sleep(5); shot("bell", web)
     }
 }
