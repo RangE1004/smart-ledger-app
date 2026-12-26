@@ -5,9 +5,10 @@ const op = () => sh(`adb shell appops get ${A} SYSTEM_ALERT_WINDOW`).replace(/\s
 let bad = 0, ws, id = 0; const got = {}, ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'O' : 'X', n, x); };
 async function join() {
   if (ws) ws.close(); let t; for (let i = 0; i < 100 && !t; i++) { try { sh(`adb forward tcp:9444 localabstract:webview_devtools_remote_${sh(`adb shell pidof ${A}`)}`); t = (await (await fetch('http://127.0.0.1:9444/json')).json()).find(x => /index\.html/.test(x.url)); } catch {} if (!t) await wait(500); }
-  ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); ws.onmessage = m => { m = JSON.parse(m.data); if (got[m.id]) got[m.id](m); };
+  ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); ws.onclose = () => { for (const k in got) { got[k]({ error: '끊김' }); delete got[k]; } }; ws.onmessage = m => { m = JSON.parse(m.data); if (got[m.id]) { got[m.id](m); delete got[m.id]; } };
 }
-const ev = async e => { const r = await new Promise(k => { got[++id] = k; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); }); if (r.error || r.result.exceptionDetails) throw Error(JSON.stringify(r).slice(0, 400)); return r.result.result.value; };
+const ev = async (e, n = 0) => { try { return await ev1(e); } catch (x) { if (n > 3 || !/끊김|context/i.test(x.message)) throw x; await wait(1500); await join(); return ev(e, n + 1); } };
+const ev1 = async e => { const r = await new Promise(k => { got[++id] = k; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); }); if (r.error || r.result.exceptionDetails) throw Error(JSON.stringify(r).slice(0, 400)); return r.result.result.value; };
 const over = () => ev('JSON.parse(Phone.health()).over'), says = () => ev(`/다른 앱 위에 표시/.test((document.querySelector('#hp')||{}).textContent||'')`);
 const open1 = async () => { sh(`adb shell am start -W -n ${A}/.MainActivity`); await wait(2500); await join(); };
 const link = () => ev(`document.querySelector('nav [data-t=set]').click();document.querySelector('#set [data-page=link]').click()`);
@@ -17,7 +18,7 @@ async function flip() { // 설정 화면의 스위치를 진짜로 누른다
   return false;
 }
 (async () => {
-  await open1(); await ev(`Phone.agree(true);localStorage.setItem('ledger-start','done')`); await ev(`(()=>{const s=JSON.parse(Phone.load()||'{}');return 1})()`); for (let i = 0; i < 60 && !await ev(`document.querySelector('#ob').hidden`); i++) { await ev(`(document.querySelector('#ob [data-s="3"],#ob [data-s=no]')||{click(){}}).click()`); await wait(300); }
+  await open1(); await ev(`Phone.agree(true);localStorage.setItem('ledger-start','done')`); await ev(`(()=>{const s=JSON.parse(Phone.load()||'{}');return 1})()`); for (let i = 0; i < 60 && !await ev(`document.querySelector('#ob').hidden`); i++) { await ev(`(document.querySelector('#ob [data-s="3"],#ob [data-s="5"],#ob [data-s=skip],#ob [data-s=no]')||{click(){}}).click()`); await wait(300); }
   await wait(3000); await link(); await wait(600); console.log('처음', op(), await over(), '안내', await says());
   await ev(`document.querySelector('#nPop').click()`); await wait(2500); console.log(top1());
   ok('설정에서 켬', await flip(), op()); for (let k = 0; k < 4 && !/ledger/.test(top1()); k++) { sh('adb shell input keyevent BACK'); if (k === 0) { const l = []; for (let i = 0; i < 12; i++) { l.push(await over()); await wait(100); } console.log('돌아온 직후', l.join()); } await wait(1200); }

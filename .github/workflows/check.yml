@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [{ api: 30, part: over }, { api: 33, part: over }, { api: 36, part: over }] }
+      matrix: { include: [{ api: 30, part: device }, { api: 36, part: device }, { api: 30, part: update }, { api: 36, part: update }, { api: 36, part: widget }, { api: 30, part: over }, { api: 33, part: over }, { api: 36, part: over }] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
