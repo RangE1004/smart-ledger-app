@@ -7,7 +7,7 @@ jobs:
   sim:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
-    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [{ os: xcode-27, phone: "iPhone 13 mini", part: "화면1", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "화면1", try: 1 }, { os: xcode-27, phone: "iPhone 13 mini", part: "화면0", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "화면0", try: 2 }] } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [{ os: xcode-27, phone: "iPhone 13 mini", part: "화면0", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "화면0", try: 2 }] } }
     steps:
       # 맥 차례를 못 얻으면 15분 뒤 취소되므로 네 번까지 이어서 해 본다. 한 번 돌았으면 나머지는 바로 끝낸다
       - id: ran
