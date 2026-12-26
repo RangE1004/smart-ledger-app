@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-Dm1HO+oGgiJnAZ4gM+SmsnWVQ5gTtzCt9tx/uVBFsu4=' 'sha256-x0mDAB1d5yZzHMDi18l3sDSO4A1VbFHQRMcoZ5MHYFw=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-Dm1HO+oGgiJnAZ4gM+SmsnWVQ5gTtzCt9tx/uVBFsu4=' 'sha256-64Agek1RfbX14fjSawboMMdyKw8Sx1fwN7keEdjpHNA=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -1536,14 +1536,18 @@ function linkCard() {
       : needBack() ? `<div class="c"><div class="li">${tile('box', '#b5762f')}<span><b>백업해 둘까요?</b><small>휴대폰을 잃거나 바꿔도 내역을 옮길 수 있어요</small></span></div><div class="row f" style="margin-top:10px"><button id="bkn">나중에</button><button class="p" data-page="data">백업하기</button></div></div>` : '') + w);
 }
 // 필요한 허락을 하나씩 이어서 띄운다. 이미 켜진 것은 건너뛰고, 설정 화면을 보는 중에는 기다린다
+// 새로 고침이 잇달아 오면 앞의 설정 화면이 채 뜨기 전에 다음 것까지 열린다. 잠깐 두었다가 이어 간다
+let askAt = 0, askLater = 0;
 function goOn() {
   if (!setup || ph.h.seen === false) return;
+  const early = askAt + 900 - Date.now();
+  if (early > 0 && early <= 900) { clearTimeout(askLater); askLater = setTimeout(() => { phone(); goOn(); }, early); return; }
   if (!only && asked.nAccess && !ph.on) { setup = false; stuck = true; if (step < 0) go('link'); else drawStep(); return; }
   const x = PERMS().find(x => !x.ok && !asked[x.id] && (!only || only.includes(x.id)));
-  if (x) { asked[x.id] = true; x.ask(); } else { setup = false; only = null; if (step === 1) setStep(2); draw(); }
+  if (x) { asked[x.id] = true; askAt = Date.now(); x.ask(); } else { setup = false; only = null; if (step === 1) setStep(2); draw(); }
   if (step >= 0) drawStep();
 }
-const askAll = () => { stuck = false; only = null; asked = {}; setup = true; P.agree(true); phone(); goOn(); };
+const askAll = () => { stuck = false; only = null; asked = {}; askAt = 0; setup = true; P.agree(true); phone(); goOn(); };
 function tapLink(e) {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, i = b.id;
   if (i === 'lon') setStep(1);
@@ -1693,7 +1697,7 @@ const shops1 = () => { const l = ph.h.watched || []; return ph.apps.filter(a => 
 // 찾은 앱을 모두 고른다. 직접 뺀 앱(S.wOff)은 다시 넣지 않는다
 const watchAll = on => { P.setWatch(on, JSON.stringify([...new Set([...(ph.h.watched || []), ...shops1().map(a => a.p)])].filter(p => !(S.wOff || []).includes(p)))); ph.h = json(() => P.health(), {}); };
 // 켜기 한 번으로 필요한 허락 두 가지를 이어서 묻는다
-const watchGo = () => { if (S.wNo) { delete S.wNo; save(); } watchAll(true); asked = {}; only = ['nUse', 'nPop']; setup = true; phone(); goOn(); draw(); };
+const watchGo = () => { if (S.wNo) { delete S.wNo; save(); } watchAll(true); asked = {}; only = ['nUse', 'nPop']; askAt = 0; setup = true; phone(); goOn(); draw(); };
 // 켜 둔 동안 새로 설치한 배달·쇼핑 앱도 저절로 넣는다
 const newShops = () => { if (P.setWatch && ph.h.watch && shops1().some(a => !ph.h.watched.includes(a.p) && !(S.wOff || []).includes(a.p))) watchAll(true); };
 let usedAt = 0;
