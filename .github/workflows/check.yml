@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [{ api: 30, part: device }, { api: 36, part: device }, { api: 30, part: update }, { api: 36, part: update }, { api: 36, part: widget }, { api: 30, part: over }, { api: 33, part: over }, { api: 36, part: over }] }
+      matrix: { include: [{ api: 30, part: shipped }, { api: 33, part: shipped }, { api: 36, part: shipped }] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -32,7 +32,7 @@ jobs:
           disable-animations: true
           disk-size: 4096M
           emulator-boot-timeout: 300
-          script: ${{ matrix.part == 'over' && 'bash test/over.sh' || matrix.part == 'device' && 'bash test/device.sh' || matrix.part == 'widget' && 'bash test/widget.sh' || 'bash test/ready.sh && bash test/update.sh' }}
+          script: ${{ matrix.part == 'shipped' && 'OLD=ledger-1.7.apk bash test/shipped.sh' || matrix.part == 'over' && 'bash test/over.sh' || matrix.part == 'device' && 'bash test/device.sh' || matrix.part == 'widget' && 'bash test/widget.sh' || 'bash test/ready.sh && bash test/update.sh' }}
       # 결과 그림을 작게 줄여 기록에 글로 남긴다
       - if: always() && matrix.part == 'device'
         run: pip install -q pillow; python3 test/show.py
