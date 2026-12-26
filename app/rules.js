@@ -28,3 +28,6 @@ const RULES = (() => {
   };
   return { chat, keep, channel, take };
 })();
+const ACCNO=/(?<![\d,.*•-])(?:\d{2,6}(?:-\d{1,8}){1,4}|\d{10,16})(?![\d*•-]|[,.]\d|\s*원)/g;
+const maskAcc=t=>String(t).replace(ACCNO,m=>{const n=m.replace(/-/g,'').length;if(n<10||n>16||/^0\d{1,2}-\d{3,4}-\d{4}$|^01\d{9}$/.test(m))return m;let i=0;const dash=m.includes('-');return m.replace(/\d/g,d=>{i++;return i<=3||i>n-4?d:dash||i===n-4?'*':'•'})});
+const told = t => maskAcc(String(t).slice(0, 3000));

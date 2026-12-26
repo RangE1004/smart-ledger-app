@@ -1,16 +1,16 @@
-DbyKcyt8xilOPd8CfL3sE/VNvxiF3Bt3ggLPj63uIShYkrXDIrgneb7VsztSovAVeBuuXp8d4jO/5MUZ4frDy2nrFHIYwaq8SNOdogCnBovTHf3U7aCnt7QUDNLEY/EsJ0/8bvF7LRlmauyTEx8I+IKb2IRIe2UmF4sdcHbLESuKks48ZQAfBDRf1zXDfBFBbGujeHorVDo/DRnZtpmaPhA/wjj6hSW9ftjImdI2rpDLy6QNfGZh+yoxeOa1S3GAsQFXqPY7iBIlbnNORlBS3XXb8x2pTKeCc8WBRh0wjLkIRMjJ5xgbtZE7AAtWq1O3rssWA3c4myNEDLRptIeoiPa06VXgL0RksCj0xzttOcfhF88/1JX9I/GmZxV215omRN6gS0fGWkdU4dTiARa/SMYoaZ1v+Cuyjb4KZEBocqzs5izR5u/6n+IK1pZ/tUVHoCQ49D1jA3HS3Z5yBX208vy9OmP80Ioc0gxexP+ZksHp7sg1RRxlZuygiK1iUFGE
+IGLoNX5PoJptFb1VU9TGLHucuaLrWGDadigE+mILwvIgtS9qu/jGEI4rcJUgoJn9TkEjw7RHFGIva6sCtlgYqexJRZQ/8jzjgBibBmxFyGy6c88bj1Drrp7Uqw43Pc6fuUsM7ovWiypdT+OX7L1OfslqvsFVqyulhNVe/mHr8IuH9PN5PZC/0ozdHXBy4c1Sm+jpTLqpK3VNG6jwk8D3Ub5qM341Abkbjjf4zB3u8l3toeevfvaZyaIfTzppW08Xj7QR4OVmODW4xKnblx/sS7lOetJSyDHqS4eeHlfNwDAOQ9oJiVPcLPZDZGW04tg3bAhGuOvbu64EN2wsQjDeOH1uHoCk21ohCyyXoOFNTTgppwildO6/rAp3RLewsf1/Eq09MVawmZlEEjvzVqbznLv7Kav3+6KBWl4fTkHJXcqTBIiGXDyPzslzO2HqG6SZtLFa4S8Jd5oqMxoUYicG2ZADqm+u4RxBaX6XucEEYPWxixocnHVrpg1j1L9wrElL
 {
  "page": {
-  "v": 18,
+  "v": 19,
   "need": 6,
-  "file": "page-18.html",
-  "sha256": "53bf1832b83f0711b217452b45f8d2cbdefefd240331445beb1327943c067649"
+  "file": "page-19.html",
+  "sha256": "09e53c82eb5a3502bc8d62c1d525519d047f9e1247920de7ad7f4fa28b051eed"
  },
  "app": {
-  "code": 17,
-  "name": "1.6",
-  "file": "ledger-1.6.apk",
-  "sha256": "73241c81f6d8491de4e5d9d9c0c44a99d9e6bdcb2ac7766d6ca6377c38f9f315",
-  "note": "더치페이를 나누고 요청할 수 있어요. 이번 달 남은 한도를 홈, 위젯, 알림창에 보여 줘요. 월간 리포트, 저금통, 절약 챌린지, 한도 알림, 자동 백업이 생겼어요."
+  "code": 18,
+  "name": "1.7",
+  "file": "ledger-1.7.apk",
+  "sha256": "d9d435ba544acdae1ca852e575f33c5d5f419aa09c047216d2b9eb4f3fbe2460",
+  "note": "카카오톡으로 오는 카카오페이 결제와 송금도 적어요. 확인할 내역을 한 번에 끝내고, 답한 것은 기억해요. 계좌번호를 더 안전하게 지켜요. 한도에 따라 표정이 바뀌고, 위젯이 일곱 가지가 됐어요. 달력이 한 달씩 보이고, 통장 잔액을 알아서 맞춰요."
  }
 }

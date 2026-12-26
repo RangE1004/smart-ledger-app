@@ -4,7 +4,7 @@ import XCTest
 final class Walk: XCTestCase {
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
     let cuts = XCUIApplication(bundleIdentifier: "com.apple.shortcuts"), web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
-    let site = "http://localhost:8000/"
+    let site = "https://range1004.github.io/smart-ledger-app/"
     var count = 0
 
     override func setUp() { continueAfterFailure = true }
@@ -107,7 +107,6 @@ final class Walk: XCTestCase {
         sleep(5); shot("bell", web); tap(web, ["단축어 연결"], 4, part: true); sleep(3); shot("connect", web); tap(web, ["알림 켜기"], 4); sleep(3); shot("ask", board); tap(board, ["허용", "Allow"], 5); sleep(8); shot("bell2", web)
         tap(web, ["닫기"], 4); sleep(2); tap(web, ["나중에"], 2); shot("home", web)
         for t in ["달력", "통계", "전체"] { web.tabs[t].firstMatch.exists ? web.tabs[t].firstMatch.tap() : { _ = tap(web, [t], 3) }(); sleep(1); shot("tab-" + t, web) }
-        run(site + "sim/vault.html"); safari.activate(); sleep(8); shot("vault", safari); print("열쇠 \(safari.staticTexts.matching(NSPredicate(format: "label CONTAINS '열쇠시험'")).firstMatch.label)")
     }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
     func test7Safari() {
@@ -126,5 +125,27 @@ final class Walk: XCTestCase {
         if !add("safari") { safari.activate(); sleep(2); shot("again", safari); if !tap(safari, ["AutoLedger"], 4, part: true) { tap(safari, ["MoreMenuButton", "PageFormatMenuButton", "페이지 메뉴"], 3); sleep(2); tap(safari, ["다운로드"], 4, part: true); sleep(2); tap(safari, ["AutoLedger"], 4, part: true) }; print("두 번째 \(add("safari2"))") }
         if !Walk.ready { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
         sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
+    }
+    /// 자동화 목록에서 스위치가 아니라 줄을 눌러 단축어 안으로 들어갔을 때 빈 조건이 생기는지, 지우면 켜지는지 본다
+    func test8Filter() throws {
+        try XCTSkipUnless(Walk.ready)
+        func list() { for _ in 1...4 { if tap(cuts, ["자동화"], 3) { break }; tap(cuts, ["BackButton", "보관함", "뒤로", "완료"], 3); sleep(2) }; sleep(3) }
+        func state(_ t: String) { for w in cuts.switches.allElementsBoundByIndex { print("스위치 \(t) \(w.label) \(w.value ?? "")") }; print("막힘 \(t) \(cuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '구성하'")).count)") }
+        cuts.activate(); sleep(3); list(); shot("list", cuts); state("처음")
+        for w in cuts.switches.allElementsBoundByIndex where w.label.contains("AutoLedger") { print("칸 \(w.label) \(w.frame)") }
+        let bank = NSPredicate(format: "label CONTAINS '23개의 앱'")
+        let row = cuts.switches.matching(bank).firstMatch
+        if row.exists { row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(5); shot("inside", cuts); state("들어감"); tap(cuts, ["편집", "Edit"], 3); sleep(3); shot("edit", cuts); state("편집") }
+        cuts.swipeDown(); sleep(2); shot("top", cuts); state("맨 위")
+        // 앱 목록 옆 동그라미
+        let more = cuts.buttons.matching(NSPredicate(format: "label IN {'더 보기', '간략히 보기', '펼치기', '접기', 'Show More', 'Show Less'} OR identifier CONTAINS[c] 'disclosure' OR identifier CONTAINS[c] 'expand'"))
+        print("동그라미 \(more.allElementsBoundByIndex.map { "\($0.label)|\($0.identifier)|\($0.frame)" })")
+        for i in 0..<min(more.count, 2) { let m = more.element(boundBy: i); if m.isHittable { m.tap(); sleep(3); shot("open\(i)", cuts); state("펼침\(i)") } }
+        if tap(cuts, ["필터 추가", "Add Filter"], 3) { sleep(3); shot("filter", cuts); state("필터 추가") }
+        let minus = cuts.buttons.matching(NSPredicate(format: "label IN {'제거', '삭제', '필터 제거', 'Remove', 'Delete'} OR identifier CONTAINS[c] 'minus' OR identifier CONTAINS[c] 'remove'"))
+        print("빼기 \(minus.allElementsBoundByIndex.map { "\($0.label)|\($0.identifier)|\($0.frame)" })")
+        list(); shot("list2", cuts); state("나옴")
+        let s = cuts.switches.matching(bank).firstMatch; if s.exists, (s.value as? String) == "0" { s.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap(); sleep(3); shot("on", cuts); tap(cuts, ["켜기", "허용", "완료", "확인"], 2); state("켬") }
+        shot("end", cuts)
     }
 }
