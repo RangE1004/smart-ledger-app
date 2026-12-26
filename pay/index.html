@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>더치페이 보내기</title><meta property="og:title" content="더치페이 보내기"><meta property="og:description" content="눌러서 금액과 계좌를 확인하세요">
+<style>
+:root{--bg:#f3f1ee;--card:#fff;--tx:#221f26;--mu:#6b6570;--soft:#f1efec}
+@media(prefers-color-scheme:dark){:root{--bg:#141217;--card:#221f26;--tx:#f5f3f0;--mu:#aaa3b0;--soft:#322e38}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{width:100%;max-width:380px;background:var(--card);border-radius:28px;padding:28px 24px}p{margin:0}
+h1{font-size:1rem;font-weight:600;margin:0;color:var(--mu)}#w{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#a{margin:16px 0;padding:14px 16px;border-radius:16px;background:var(--soft);font-weight:700;overflow-wrap:anywhere}
+button{display:block;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:var(--soft);color:var(--tx);font:inherit;font-weight:700}.p{background:var(--tx);color:var(--card)}
+.m{margin-top:14px;font-size:.88rem;color:var(--mu)}
+</style></head><body><main><h1>더치페이 보낼 금액</h1><p id="w"></p><p id="a"></p><div id="go"><button class="p" id="t">토스로 보내기</button><button id="c">계좌번호 복사</button></div><p class="m" id="s" role="status"></p><p class="m">보내기 전에 받는 사람 이름을 꼭 확인하세요. 이 페이지는 금액과 계좌를 저장하지 않아요.</p></main>
+<script>
+// 주소의 # 뒤에 '은행-계좌-금액'이 온다. # 뒤는 서버로 가지 않는다. 받은 글은 글자로만 쓴다
+var BANK={kb:'국민',sh:'신한',wr:'우리',hn:'하나',nh:'농협',ibk:'기업',kk:'카카오뱅크',ts:'토스뱅크',k:'케이뱅크',mg:'새마을',po:'우체국',cu:'신협',sc:'SC제일',su:'수협',bs:'부산',dg:'대구',kn:'경남',gj:'광주',jb:'전북',jj:'제주',kdb:'산업'};
+var $=function(i){return document.getElementById(i)},m=location.hash.match(/^#([a-z]{1,3})-(\d{6,20})-(\d{1,9})$/),b=m&&BANK.hasOwnProperty(m[1])?BANK[m[1]]:'';
+if(!b){$('w').textContent='주소가 잘못됐어요';$('w').style.fontSize='1.3rem';$('a').hidden=$('go').hidden=true}
+else{var n=b+(/뱅크|우체국|신협/.test(b)?'':b==='새마을'?'금고':'은행');$('w').textContent=Number(m[3]).toLocaleString('ko-KR')+'원';$('a').textContent=n+' '+m[2];
+$('t').onclick=function(){location.href='supertoss://send?bank='+encodeURIComponent(b)+'&accountNo='+m[2]+'&amount='+m[3];setTimeout(function(){if(!document.hidden)$('s').textContent='토스가 열리지 않으면 계좌번호를 복사해서 보내 주세요.'},2000)};
+$('c').onclick=function(){var ok=function(){$('s').textContent='복사했어요. 쓰는 은행 앱에 붙여넣어 주세요.'},old=function(){var e=document.createElement('textarea');e.value=m[2];document.body.appendChild(e);e.select();var r=document.execCommand('copy');e.remove();r?ok():$('s').textContent='계좌번호를 길게 눌러 복사해 주세요.'};navigator.clipboard?navigator.clipboard.writeText(m[2]).then(ok,old):old()}}
+</script></body></html>
