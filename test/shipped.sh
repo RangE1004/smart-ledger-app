@@ -24,8 +24,9 @@ tap '업데이트"' ''; sleep 2; adb shell appops set $A REQUEST_INSTALL_PACKAGE
 T0=$(date +%s); saw=''; for _ in $(seq 60); do [ "$(name)" = "$NEW" ] && break; x=$(dump); echo "$x" | grep -qE '받고 있어요|설치하고 있어요|이어서 하고|눌러 주세요' && saw=1
   read -r a b c d <<< "$(echo "$x" | grep -iE 'text="(update|install|continue)"' | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')" || true; [ -n "${d:-}" ] && adb shell input tap $(((a+c)/2)) $(((b+d)/2)); sleep 1; done
 [ "$(name)" = "$NEW" ] && echo "O 앱 안에서 $OLD 을 $NEW 로 업데이트함 $(($(date +%s)-T0))초 (업데이트 화면 봄: ${saw:-아니오})" || { echo "X 아직 $(name)"; dump | grep -o 'text="[^"]*"' | sort -u | head -40; adb shell dumpsys package | sed -n '/Active install sessions/,/Historical/p' | head -40; adb logcat -d | grep -iE 'BackgroundActivity|Background activity|PackageInstaller|Verif|ledger' | tail -40; exit 1; }
-open
-see '버전으로 업데이트됐어요' '바뀐 점 안내'; tap '확인'; see '자동 기록이 꺼져' '올린 판이 덮어 설치되고 열림'
+# 설치가 끝나 저절로 열린 화면에 바뀐 점이 한 번 뜬다. 저절로 열리지 않았을 때만 직접 연다
+for _ in $(seq 10); do dump | grep -q '버전으로 업데이트됐어요' && break; sleep 2; done; dump | grep -q '버전으로 업데이트됐어요' || open
+see '버전으로 업데이트됐어요' '바뀐 점 안내'; adb shell input keyevent BACK; sleep 2; see '자동 기록이 꺼져' '올린 판이 덮어 설치되고 열림'
 tap '전체'; for _ in 1 2 3; do adb shell input swipe 500 1800 500 300 300; sleep 2; done; tap '버전 1'; see '업데이트 확인' '업데이트 화면'; tap '업데이트 확인'; see '최신 버전.*확인' '진짜 주소에서 서명까지 확인'
 
 open; sleep 3; dump | grep -q '새 버전이 나왔어요' && { echo 'X 끝난 뒤에도 안내가 뜸'; exit 1; } || echo 'O 다시 열어도 업데이트 안내가 없음'
