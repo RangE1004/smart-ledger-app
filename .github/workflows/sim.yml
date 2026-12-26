@@ -7,7 +7,7 @@ jobs:
   sim:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
-    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [{ os: xcode-27, phone: "iPhone 13 mini", part: "조건", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "조건", try: 1 }, { os: xcode-27, phone: "iPhone 13 mini", part: "조건", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "조건", try: 2 }] } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [{ os: xcode-27, phone: "iPhone 13 mini", part: "웹 앱", try: 1 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "웹 앱", try: 1 }, { os: xcode-27, phone: "iPhone 13 mini", part: "웹 앱", try: 2 }, { os: xcode-27, phone: "iPhone 18 Pro", part: "웹 앱", try: 2 }] } }
     steps:
       # 맥 차례를 못 얻으면 15분 뒤 취소되므로 네 번까지 이어서 해 본다. 한 번 돌았으면 나머지는 바로 끝낸다
       - id: ran
@@ -31,8 +31,7 @@ jobs:
           NEXT=; [ "${{ matrix.part }}" = "단축어" ] && [ -f next.plist ] && NEXT=next.plist
           if [ -n "$NEXT" ]; then run -only-testing:UI/Walk/test1Install; export TEST_RUNNER_READY=1; sleep 5; xcrun simctl shutdown $U; python3 lab.py ~/Library/Developer/CoreSimulator/Devices/$U/data $NEXT || true; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null; sleep 60; fi
           (xcrun simctl spawn $U log stream --level debug --style compact --predicate '(process == "Shortcuts" OR process == "BackgroundShortcutRunner" OR process == "siriactionsd") AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
-          [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp -skip-testing:UI/Walk/test7Safari -skip-testing:UI/Walk/test8Filter"
-          [ "${{ matrix.part }}" = "조건" ] && ONLY="-only-testing:UI/Walk/test1Install -only-testing:UI/Walk/test8Filter"
+          [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp -skip-testing:UI/Walk/test7Safari"
           [ -n "$NEXT" ] && ONLY="$ONLY -skip-testing:UI/Walk/test1Install"
           run $ONLY
           date; grep -a 'WFTextActionText = "[^<]' /tmp/stream | cut -c1-3000 | tail -120 | sed 's/^/TXT /'; grep -aE 'Started workflow run|hydrate|egistered trigger|Registering trigger|Received.*event' /tmp/stream | cut -c1-400 | tail -40 | sed 's/^/TRG /'
