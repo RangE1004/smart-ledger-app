@@ -22,5 +22,5 @@ var window = globalThis, self = globalThis;
   globalThis.quietEnd = () => { for (let i = 0; queue.length && i < 200; i++) { queue.sort((a, b) => a.ms - b.ms); const q = queue.shift(); if (q.ms <= 300) q.f(); } };
 })();
 
-globalThis.nyOn = () => null;
+globalThis.nyOn = () => null; Phone.left = (...a) => native("left", a); Phone.tell = (...a) => native("tell", a);
 } }
