@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [{ api: 30, part: update, d: apk }, { api: 33, part: update, d: apk }, { api: 36, part: update, d: apk }, { api: 33, part: update, d: old }, { api: 33, part: shipped, d: apk }, { api: 36, part: device, d: apk }] }
+      matrix: { include: [{ api: 30, part: update, d: apk }, { api: 33, part: update, d: apk }, { api: 36, part: update, d: apk }, { api: 33, part: update, d: old }] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

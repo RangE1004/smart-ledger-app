@@ -26,6 +26,7 @@ const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promi
   if (step === 'asked') { await has('#ob', /찾았어요|찾지 못했어요|찾고 있어요/, '권한을 다 물으면 앱 찾기로 이어짐'); await wait(1500); snap('ob-2'); }
   // 다른 앱의 알림이 켜졌는지 휴대폰에서 직접 읽는 값
   if (step === 'names') console.log((await ev(`JSON.parse(Phone.apps()).map(a=>a.p+' '+a.bell).join(';')`)).replace(/;/g, '\n'));
+  if (step === 'still') { const f = JSON.parse(await ev('Phone.fresh()')); A.equal(f.stage, '', '새 판을 또 설치하려 함 ' + JSON.stringify(f)); console.log('O 끝난 업데이트를 다시 설치하지 않음'); }
   if (step === 'once') await has('#toast', /한 번 더/, '한 번 누르면 안내만 나옴');
   const txs = async who => (await ev('JSON.parse(Phone.load()).tx')).filter(t => t.who.includes(who));
   if (step === 'sms') { const w = process.argv[3], l = await txs(w); A.equal(l.length, 1, `문자 ${w} ${l.length}번`); console.log('O 문자가 한 번만 적힘', w); }
