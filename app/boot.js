@@ -1,6 +1,8 @@
 // 홈 화면 앱의 시작. 저장된 가계부를 읽은 다음 화면 코드를 켜고, 안드로이드 앱이 주던 휴대폰 기능(window.Phone)을 웹 기능으로 잇는다.
 (async () => {
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches || /[?&]try=1/.test(location.search);
+  // 시간과 배터리가 보이는 맨 위 줄도 화면 색에 맞춘다
+  const bar = document.querySelector('meta[name=theme-color]'); if (document.documentElement.hasAttribute('data-ny')) bar.content = '#1e1b38'; if (!installed) bar.content = '#f3f1ee';
   const el = (html, css = '') => { const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = css; return d; }, wall = 'position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 28px) 20px 40px';
   // 사파리와 홈 화면 앱은 저장하는 곳이 달라서, 사파리에서는 가계부를 열지 않고 넣는 방법만 보여 준다
   if (!installed) {
@@ -37,12 +39,12 @@
     widget: (a, b) => { if (!kv.face || kv.face[0] !== a || kv.face[1] !== b) put({ face: [a, b] }); },
     pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a]),
     health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.heard || 0 }), booted() {}, rest() {}, apps: () => '[]',
-    tint() {}, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
+    tint: top => bar.content = top, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
     tidy: s => { const l = new Set(JSON.parse(s).map(String)); for (const k in photo) if (!l.has(k)) Phone.photo(+k, ''); },
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, fresh: () => '{"can":false,"name":"1.4"}',
+    setPop() {}, fresh: () => '{"can":false,"name":"1.5"}',
   };
   function copy(t) { navigator.clipboard.writeText(t).then(() => say('복사했어요'), () => say('복사하지 못했어요. 다시 눌러 주세요.')); }
 
