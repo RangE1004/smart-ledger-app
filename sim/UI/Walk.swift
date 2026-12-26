@@ -126,4 +126,24 @@ final class Walk: XCTestCase {
         if !Walk.ready { print("보내기 \(share(site + "AutoLedger.shortcut", "share"))") }
         sleep(5); shot("added", cuts); XCTAssert(Walk.ready, "단축어를 넣지 못함")
     }
+    /// 자동화 목록에서 스위치가 아니라 줄을 눌러 단축어 안으로 들어갔을 때 빈 조건이 생기는지, 지우면 켜지는지 본다
+    func test8Filter() throws {
+        try XCTSkipUnless(Walk.ready)
+        func list() { if !tap(cuts, ["자동화"], 3) { tap(cuts, ["BackButton", "보관함"], 3); sleep(2); tap(cuts, ["자동화"], 4) }; sleep(3) }
+        func state(_ t: String) { for w in cuts.switches.allElementsBoundByIndex { print("스위치 \(t) \(w.label) \(w.value ?? "")") }; print("막힘 \(t) \(cuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '구성하'")).count)") }
+        cuts.activate(); sleep(3); list(); shot("list", cuts); state("처음")
+        let bank = NSPredicate(format: "label CONTAINS '23개의 앱'")
+        let row = cuts.switches.matching(bank).firstMatch.exists ? cuts.switches.matching(bank).firstMatch : cuts.descendants(matching: .any).matching(bank).firstMatch
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(5); shot("inside", cuts); state("들어감")
+        // 앱 목록 옆 동그라미
+        let more = cuts.buttons.matching(NSPredicate(format: "label IN {'더 보기', '간략히 보기', '펼치기', '접기', 'Show More', 'Show Less'} OR identifier CONTAINS[c] 'disclosure' OR identifier CONTAINS[c] 'expand'"))
+        print("동그라미 \(more.allElementsBoundByIndex.map { "\($0.label)|\($0.identifier)|\($0.frame)" })")
+        for i in 0..<min(more.count, 2) { let m = more.element(boundBy: i); if m.isHittable { m.tap(); sleep(3); shot("open\(i)", cuts); state("펼침\(i)") } }
+        if tap(cuts, ["필터 추가", "Add Filter"], 3) { sleep(3); shot("filter", cuts); state("필터 추가") }
+        let minus = cuts.buttons.matching(NSPredicate(format: "label IN {'제거', '삭제', '필터 제거', 'Remove', 'Delete'} OR identifier CONTAINS[c] 'minus' OR identifier CONTAINS[c] 'remove'"))
+        print("빼기 \(minus.allElementsBoundByIndex.map { "\($0.label)|\($0.identifier)|\($0.frame)" })")
+        list(); shot("list2", cuts); state("나옴")
+        let s = cuts.switches.matching(bank).firstMatch; if s.exists, (s.value as? String) == "0" { s.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap(); sleep(3); shot("on", cuts); tap(cuts, ["켜기", "허용", "완료", "확인"], 2); state("켬") }
+        shot("end", cuts)
+    }
 }
