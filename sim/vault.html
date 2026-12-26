@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><p id="o" style="font-size:40px">기다림</p><script>
+// 꺼낼 수 없는 열쇠를 저장소에 두고, 쪽을 다시 연 뒤에도 풀 수 있는지 본다. 번호는 꾸며 낸 것이다
+const db = () => new Promise((y, n) => { const r = indexedDB.open('mr-vault', 1); r.onupgradeneeded = () => r.result.createObjectStore('v'); r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); });
+const run = async (m, f) => { const d = await db(); return new Promise((y, n) => { const t = d.transaction('v', m), q = f(t.objectStore('v')); t.oncomplete = () => { d.close(); y(q.result); }; t.onabort = () => n(t.error); }); };
+(async () => { try {
+  if (location.hash !== '#2') { const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), iv = crypto.getRandomValues(new Uint8Array(12)), box = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode('0000')); await run('readwrite', s => s.put({ key, iv, box }, 'a')); location.hash = '2'; location.reload(); }
+  else { const v = await run('readonly', s => s.get('a')); o.textContent = '열쇠시험 ' + (new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: v.iv }, v.key, v.box)) === '0000' && !v.key.extractable ? '됨' : '안됨'); }
+} catch (e) { o.textContent = '열쇠시험 오류 ' + e; } })();
+</script>

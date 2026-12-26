@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-6e9233697824', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-6aac2b43cfbf', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -31,12 +31,12 @@ const keep = m => DB.tx('readwrite', (t, set) => DB.all(t.kv, kv => {
   const seen = kv.seen || [], now = Date.now(), d = /^(\d{4})-?(\d\d)-?(\d\d)[T ]?(\d\d):?(\d\d):?(\d\d)/.exec(m.id || ''), was = d ? +new Date(+d[1], d[2] - 1, +d[3], +d[4], +d[5], +d[6]) : 0;
   const at = was && was <= now + 6e4 && now - was < 40 * 864e5 ? was : now; // 같은 글이 또 왔는지는 가계부의 규칙 하나로만 가린다
   if (kv.since && (was || now) < Math.floor(kv.since / 1e3) * 1e3) return set(false); // 모두 삭제하기 전의 글은 단축어가 다시 보내도 적지 않는다
-  if (!kv.agreed || seen.includes(m.id) || !RULES.keep(m.raw, RULES.chat(m.app))) return set(false);
+  const r = kv.agreed && !seen.includes(m.id) && RULES.take(m.app, m.raw); if (!r) return set(false);
   if (m.id) seen.push(m.id);
   t.kv.put(seen.slice(-5000), 'seen'); t.kv.put(now, 'heard');
   // 아이폰을 다시 켜면 앱이 지난 알림을 새 시각으로 또 띄우기도 한다. 잔액이나 누적 금액까지 똑같은 글이 하루 안에 이미 적혀 있으면 가계부가 한 번만 적게 표시해 둔다
-  let old = false; if (/잔액|누적/.test(m.raw)) try { old = JSON.parse(kv.book || '{}').tx?.some(x => (x.log || []).some(l => l.raw === m.raw && Math.abs(at - l.at) < 864e5)); } catch {}
-  t.inbox.add({ name: (old ? ':again|' : '') + m.app, raw: m.raw, at }); set(true);
+  let old = false; if (/잔액|누적/.test(m.raw)) try { old = JSON.parse(kv.book || '{}').tx?.some(x => (x.log || []).some(l => l.raw === r.raw && Math.abs(at - l.at) < 864e5)); } catch {}
+  t.inbox.add({ name: (old ? ':again|' : '') + r.mark + m.app, raw: r.raw, at }); set(true);
 }));
 
 // 같은 주소의 다른 화면(pay/)은 빼고 가계부 창만 고른다
@@ -62,8 +62,9 @@ async function write() {
 }
 
 async function got(m) {
-  const show = (t, b, tag, page) => registration.showNotification(t, { body: b || '', icon: 'icon.png', tag, lang: 'ko', data: page });
-  if (m?.rv) await DB.set({ rv: m.rv, rang: Date.now() }).catch(() => {});
+  // 같은 이름(tag)으로 다시 띄우면 소리 없이 글만 바뀔 수 있어, 앞의 것을 치우고 새 알림으로 띄운다. 그래야 앱을 열 때마다 보인다
+  const show = async (t, b, kind, page) => { if (kind) for (const n of await registration.getNotifications().catch(() => [])) if (n.data?.kind === kind) n.close(); return registration.showNotification(t, { body: b || '', icon: 'icon.png', lang: 'ko', data: { kind, page } }); };
+  if (m?.rv) await DB.tx('readwrite', (t, set) => t.kv.get('hits').onsuccess = e => { t.kv.put(m.rv, 'rv'); t.kv.put(Date.now(), 'rang'); if (!m.raw) t.kv.put((e.target.result || 0) + 1, 'hits'); set(true); }).catch(() => {}); // hits: 결제 글이 없는 신호의 수. 연결 검사에 쓴다
   if (!m) return show('머니레스트', '받은 알림을 읽지 못했어요');
   let neu = false;
   if (m.raw) for (let i = 0; ; i++) try { neu = await keep(m); break; } catch (e) {
@@ -79,4 +80,4 @@ async function got(m) {
 }
 let line = Promise.resolve();
 addEventListener('push', e => { let m = null; try { m = e.data.json(); } catch {} e.waitUntil(line = line.then(() => got(m), () => got(m))); });
-addEventListener('notificationclick', e => { const page = e.notification.data; e.notification.close(); e.waitUntil(pages().then(l => { if (!l[0]) return clients.openWindow(page ? './#' + page : './'); if (page) l[0].postMessage({ zzuk: 'go', page }); return l[0].focus(); })); });
+addEventListener('notificationclick', e => { const page = e.notification.data?.page; e.notification.close(); e.waitUntil(pages().then(l => { if (!l[0]) return clients.openWindow(page ? './#' + page : './'); if (page) l[0].postMessage({ zzuk: 'go', page }); return l[0].focus(); })); });

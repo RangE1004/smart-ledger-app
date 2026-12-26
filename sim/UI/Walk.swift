@@ -107,6 +107,7 @@ final class Walk: XCTestCase {
         sleep(5); shot("bell", web); tap(web, ["단축어 연결"], 4, part: true); sleep(3); shot("connect", web); tap(web, ["알림 켜기"], 4); sleep(3); shot("ask", board); tap(board, ["허용", "Allow"], 5); sleep(8); shot("bell2", web)
         tap(web, ["닫기"], 4); sleep(2); tap(web, ["나중에"], 2); shot("home", web)
         for t in ["달력", "통계", "전체"] { web.tabs[t].firstMatch.exists ? web.tabs[t].firstMatch.tap() : { _ = tap(web, [t], 3) }(); sleep(1); shot("tab-" + t, web) }
+        run(site + "sim/vault.html"); safari.activate(); sleep(8); shot("vault", safari); print("열쇠 \(safari.staticTexts.matching(NSPredicate(format: "label CONTAINS '열쇠시험'")).firstMatch.label)")
     }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
     func test7Safari() {
