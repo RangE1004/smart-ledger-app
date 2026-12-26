@@ -43,6 +43,7 @@ tap() { adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 || true; adb sh
 for _ in $(seq 40); do [ "$(code)" = 999 ] && break; read -r a b c d <<< "$(tap)" || true; [ -n "${d:-}" ] && { adb exec-out screencap -p > shots/u-confirm.png; adb shell input tap $(((a+c)/2)) $(((b+d)/2)); }; sleep 2; done
 [ "$(code)" = 999 ] && echo 'O 앱을 덮어 설치함' || { echo "X 앱 판 $(code)"; adb exec-out screencap -p > shots/u-fail.png; adb logcat -d | grep -iE 'ledger|PackageInstaller' | tail -30; exit 1; }
 for k in $(seq 20); do adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $A/ && { echo 'O 설치가 끝나면 앱이 저절로 다시 열림'; break; }; sleep 1; [ $k = 20 ] && { echo 'X 다시 열리지 않음'; exit 1; }; done; sleep 6; adb exec-out screencap -p > shots/u-after.png
+adb shell dumpsys activity activities | grep -E '^ *\* Hist.*ledger' | cut -c1-120; node test/twin.js
 adb shell input keyevent HOME; sleep 1
 # 열기 전에 온 알림도 이어서 적힌다
 adb shell "cmd notification post -S bigtext -t '결제 완료' u1 '업데이트뒤에서 1,100원 결제했어요'" >/dev/null; sleep 12

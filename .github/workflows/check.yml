@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { n: [1, 2], api: [33], part: [shipped] }
+      matrix: { include: [{ api: 30, part: update, d: apk }, { api: 33, part: update, d: apk }, { api: 36, part: update, d: apk }, { api: 33, part: update, d: old }, { api: 33, part: shipped, d: apk }, { api: 36, part: device, d: apk }] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -17,8 +17,8 @@ jobs:
       - run: |
           keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass android -alias test -keyalg RSA -keysize 2048 -dname CN=test
           S=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1); D=android/build/outputs/apk/direct/debug; mkdir -p $D
-          $S sign --ks /tmp/test.p12 --ks-pass pass:android --ks-key-alias test --min-sdk-version 26 --out $D/android-direct-debug.apk apk/now.apk
-          $S sign --ks /tmp/test.p12 --ks-pass pass:android --ks-key-alias test --min-sdk-version 26 --out /tmp/next.apk apk/next.apk
+          $S sign --ks /tmp/test.p12 --ks-pass pass:android --ks-key-alias test --min-sdk-version 26 --out $D/android-direct-debug.apk ${{ matrix.d }}/now.apk
+          $S sign --ks /tmp/test.p12 --ks-pass pass:android --ks-key-alias test --min-sdk-version 26 --out /tmp/next.apk ${{ matrix.d }}/next.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
