@@ -4,7 +4,12 @@ set -euo pipefail
 A=kr.situ.ledger; U=https://raw.githubusercontent.com/RangE1004/smart-ledger-app/main
 # 앱이 잠깐이라도 멈췄으면 그때 무엇을 하고 있었는지 남긴다
 stall() { local x; x=$(adb shell dumpsys dropbox --print data_app_anr 2>/dev/null | tr -d '\r' || true); echo "멈춤 기록 $(echo "$x" | grep -c '^Subject:')번"; echo "$x" | grep -E '^Subject:|^Load:|TOTAL|^CPU usage' | head -12; echo "$x" | awk '/^"main"/{p=1} p&&/^$/{p=0} p' | head -60 | cut -c1-200; }
-trap 'stall || true' EXIT
+# 업데이트 확인이 끝나지 않을 때 앱의 어느 일이 무엇을 기다리는지와, 기다리면 끝나는지
+hang() { adb root >/dev/null 2>&1 || return 0; sleep 4; adb wait-for-device; local p; p=$(adb shell pidof $A | tr -d '\r'); adb shell kill -3 $p; sleep 4
+  adb shell 'cat $(ls -t /data/anr/trace_* | head -1)' | tr -d '\r' | awk '/^"(fresh|install|main|old|sms|JavaBridge)/{p=1} p&&/^$/{p=0; print "--"} p' | cut -c1-170 | head -120
+  adb shell "cat /proc/net/tcp /proc/net/tcp6" | awk -v u="$(adb shell dumpsys package $A | tr -d '\r' | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1)" '$8==u' | head; adb shell dumpsys netpolicy | grep -iE "$(adb shell dumpsys package $A | tr -d '\r' | sed -n 's/.*userId=\([0-9]*\).*/\1/p' | head -1)" | head; adb shell dumpsys connectivity | grep -iE 'NetworkAgentInfo|VALIDATED' | head -4 | cut -c1-300
+  for k in $(seq 12); do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo "${k}0초 뒤 $(adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -oE 'text="(확인|최신|새 버전)[^"]*"' | head -2 | tr '\n' ' ')"; sleep 10; done; }
+trap 'x=$?; stall || true; [ $x = 0 ] || hang || true' EXIT
 F=$(curl -fsS --retry 6 --retry-all-errors --retry-delay 10 $U/update.txt | tail -n +2 | python3 -c 'import json,sys;print(json.load(sys.stdin)["app"]["file"])')
 adb shell settings put global hide_error_dialogs 1 # 가상 휴대폰이 느려 뜨는 창이 화면을 가리지 않게 한다
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 31 ] && adb shell pm disable-user com.google.android.gms >/dev/null # 여기서만 구글 서비스가 계속 죽으며 휴대폰을 붙잡는다
