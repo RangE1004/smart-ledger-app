@@ -15,7 +15,7 @@ flow = plistlib.loads(pathlib.Path(sys.argv[2]).read_bytes())
 for k, s, d in db.execute('select Z_PK, ZSHORTCUT, ZDATA from ZSHORTCUTACTIONS').fetchall():
     name = db.execute('select ZNAME from ZSHORTCUT where Z_PK=?', (s,)).fetchone()
     if name and name[0] == 'AutoLedger':
-        new = pay(flow['WFWorkflowActions'])
+        new = flow if isinstance(flow, list) else pay(flow['WFWorkflowActions'])
         db.execute('update ZSHORTCUTACTIONS set ZDATA=? where Z_PK=?', (plistlib.dumps(new, fmt=plistlib.FMT_BINARY), k))
         if any(r[1] == 'ZACTIONCOUNT' for r in db.execute('pragma table_info(ZSHORTCUT)')): db.execute('update ZSHORTCUT set ZACTIONCOUNT=? where Z_PK=?', (len(new), s))
         print('LAB 바꿈', len(new))

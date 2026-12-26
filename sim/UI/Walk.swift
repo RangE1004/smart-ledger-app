@@ -108,6 +108,8 @@ final class Walk: XCTestCase {
         tap(web, ["닫기"], 4); sleep(2); tap(web, ["나중에"], 2); shot("home", web)
         for t in ["달력", "통계", "전체"] { web.tabs[t].firstMatch.exists ? web.tabs[t].firstMatch.tap() : { _ = tap(web, [t], 3) }(); sleep(1); shot("tab-" + t, web) }
     }
+    /// 연결한 뒤 뒷면을 두드린 것처럼 글 없이 부른다. 화면 찍기와 글자 읽기에서 무엇을 묻는지 본다
+    func test9Scan() throws { try XCTSkipUnless(Walk.ready); cuts.activate(); sleep(2); run("shortcuts://run-shortcut?name=AutoLedger"); allow(120, "scan"); run("shortcuts://run-shortcut?name=AutoLedger"); allow(60, "scan2") }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
     func test7Safari() {
         cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
