@@ -4,7 +4,7 @@ import XCTest
 final class Walk: XCTestCase {
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
     let cuts = XCUIApplication(bundleIdentifier: "com.apple.shortcuts"), web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
-    let site = "https://range1004.github.io/smart-ledger-app/"
+    let site = "http://localhost:8000/"
     var count = 0
 
     override func setUp() { continueAfterFailure = true }

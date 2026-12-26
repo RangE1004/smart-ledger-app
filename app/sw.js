@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-e4704b8ff472', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-6e9233697824', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -39,9 +39,12 @@ const keep = m => DB.tx('readwrite', (t, set) => DB.all(t.kv, kv => {
   t.inbox.add({ name: (old ? ':again|' : '') + m.app, raw: m.raw, at }); set(true);
 }));
 
+// 같은 주소의 다른 화면(pay/)은 빼고 가계부 창만 고른다
+const pages = async () => (await clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.url.startsWith(registration.scope));
+
 /** 가계부 화면이 떠 있으면 그 화면이 적게 한다. 같은 가계부를 두 곳에서 고치지 않기 위해서다. */
 async function asked() {
-  for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) if (c.visibilityState === 'visible') {
+  for (const c of await pages()) if (c.visibilityState === 'visible') {
     const r = await new Promise(ok => { const ch = new MessageChannel(); ch.port1.onmessage = e => ok(e.data); setTimeout(ok, 2500, null); c.postMessage({ zzuk: 'inbox' }, [ch.port2]); });
     if (r) return r;
   }
@@ -76,4 +79,4 @@ async function got(m) {
 }
 let line = Promise.resolve();
 addEventListener('push', e => { let m = null; try { m = e.data.json(); } catch {} e.waitUntil(line = line.then(() => got(m), () => got(m))); });
-addEventListener('notificationclick', e => { const page = e.notification.data; e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { if (!l[0]) return clients.openWindow(page ? './#' + page : './'); if (page) l[0].postMessage({ zzuk: 'go', page }); return l[0].focus(); })); });
+addEventListener('notificationclick', e => { const page = e.notification.data; e.notification.close(); e.waitUntil(pages().then(l => { if (!l[0]) return clients.openWindow(page ? './#' + page : './'); if (page) l[0].postMessage({ zzuk: 'go', page }); return l[0].focus(); })); });
