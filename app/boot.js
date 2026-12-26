@@ -1,9 +1,11 @@
 // 홈 화면 앱의 시작. 저장된 가계부를 읽은 다음 화면 코드를 켜고, 안드로이드 앱이 주던 휴대폰 기능(window.Phone)을 웹 기능으로 잇는다.
 (async () => {
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches || /[?&]try=1/.test(location.search);
+  const el = (html, css = '') => { const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = css; return d; }, wall = 'position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 28px) 20px 40px';
   // 시간과 배터리가 보이는 맨 위 줄도 화면 색에 맞춘다
   const bar = document.querySelector('meta[name=theme-color]'); if (document.documentElement.hasAttribute('data-ny')) bar.content = '#1e1b38'; if (!installed) bar.content = '#f3f1ee';
-  const el = (html, css = '') => { const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = css; return d; }, wall = 'position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top) + 28px) 20px 40px';
+  // iOS 27은 맨 위에 붙어 있는 것의 배경색으로 그 줄을 칠한다. 새해 테마의 제목 줄은 투명해서, 하늘의 맨 위 색과 같은 얇은 띠를 붙여 둔다
+  const edge = el('', 'position:fixed;top:0;left:0;right:0;height:6px;z-index:3'); edge.ariaHidden = 'true'; document.body.append(edge);
   // 사파리와 홈 화면 앱은 저장하는 곳이 달라서, 사파리에서는 가계부를 열지 않고 넣는 방법만 보여 준다
   if (!installed) {
     document.getElementById('boot')?.remove();
@@ -39,7 +41,7 @@
     widget: (a, b) => { if (!kv.face || kv.face[0] !== a || kv.face[1] !== b) put({ face: [a, b] }); },
     pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a]),
     health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.heard || 0 }), booted() {}, rest() {}, apps: () => '[]',
-    tint: top => bar.content = top, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
+    tint: top => { bar.content = edge.style.background = top; }, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
     tidy: s => { const l = new Set(JSON.parse(s).map(String)); for (const k in photo) if (!l.has(k)) Phone.photo(+k, ''); },
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
