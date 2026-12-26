@@ -1,16 +1,16 @@
-V52aQU1acVHyDf8WzcZIqz+iua3y+nriSPCRv3PNZ9jG0cEy7J3ssDO4otUfkoYoBxkJh9R/gRjVA+4bDQBkh2QtruHlMI6x9osWIG9oI4e9uIKi3f6zqeVtuqn+5SbYYu+aV2MAaji5+76U1Mnhv0+5XspJ6+8fhWC1Qq0AYxXHLBkmQ/GqxeR39V+GsGSVFDgJf0ydaLjHkU1WePUhbD9O/zOgBBUbqq0TwH9WA1EIqi02GWfUlzA/O9r0kLk5QVYzStlcxEPLNWkESdyUvQwsBiK85y0dI5rJk9K7px1Y3XHlTlwdAiqnUIv+5tNza8zJq9Rhkq5GzDp176TOX0ub5PBC92xlNMf3FDiAY0RZfQEehhFGYedZ0Zy4OERoSd2/T9CHYv7VSBX2lkI+JR/EUgWlmGQ8kleH1bhRvT19+MRY/cfdzUhAMWuCCbKsOvZ9LTmo8X1tzvmp0hFy979n8WwZ4dk/aKYRpSfWYhJOwAPAXtSFtJnP0/Uv3Yz+
+DbyKcyt8xilOPd8CfL3sE/VNvxiF3Bt3ggLPj63uIShYkrXDIrgneb7VsztSovAVeBuuXp8d4jO/5MUZ4frDy2nrFHIYwaq8SNOdogCnBovTHf3U7aCnt7QUDNLEY/EsJ0/8bvF7LRlmauyTEx8I+IKb2IRIe2UmF4sdcHbLESuKks48ZQAfBDRf1zXDfBFBbGujeHorVDo/DRnZtpmaPhA/wjj6hSW9ftjImdI2rpDLy6QNfGZh+yoxeOa1S3GAsQFXqPY7iBIlbnNORlBS3XXb8x2pTKeCc8WBRh0wjLkIRMjJ5xgbtZE7AAtWq1O3rssWA3c4myNEDLRptIeoiPa06VXgL0RksCj0xzttOcfhF88/1JX9I/GmZxV215omRN6gS0fGWkdU4dTiARa/SMYoaZ1v+Cuyjb4KZEBocqzs5izR5u/6n+IK1pZ/tUVHoCQ49D1jA3HS3Z5yBX208vy9OmP80Ioc0gxexP+ZksHp7sg1RRxlZuygiK1iUFGE
 {
  "page": {
-  "v": 17,
+  "v": 18,
   "need": 6,
-  "file": "page-17.html",
-  "sha256": "6e9b66761f51fb1b09e6af9734e57f2db6348daabe855bdac12848a87008bcb1"
+  "file": "page-18.html",
+  "sha256": "53bf1832b83f0711b217452b45f8d2cbdefefd240331445beb1327943c067649"
  },
  "app": {
-  "code": 16,
-  "name": "1.5",
-  "file": "ledger-1.5.apk",
-  "sha256": "4ded783ec8f97979a8ab60e52d3f97bf67fc1e59202099851e082b0aef24cc95",
-  "note": "새해 해돋이 테마를 앱 전체에 새로 입혔어요. 읽은 알림 글은 휴대폰에 따로 남기지 않아요."
+  "code": 17,
+  "name": "1.6",
+  "file": "ledger-1.6.apk",
+  "sha256": "73241c81f6d8491de4e5d9d9c0c44a99d9e6bdcb2ac7766d6ca6377c38f9f315",
+  "note": "더치페이를 나누고 요청할 수 있어요. 이번 달 남은 한도를 홈, 위젯, 알림창에 보여 줘요. 월간 리포트, 저금통, 절약 챌린지, 한도 알림, 자동 백업이 생겼어요."
  }
 }
