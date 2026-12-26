@@ -1,16 +1,16 @@
-IGLoNX5PoJptFb1VU9TGLHucuaLrWGDadigE+mILwvIgtS9qu/jGEI4rcJUgoJn9TkEjw7RHFGIva6sCtlgYqexJRZQ/8jzjgBibBmxFyGy6c88bj1Drrp7Uqw43Pc6fuUsM7ovWiypdT+OX7L1OfslqvsFVqyulhNVe/mHr8IuH9PN5PZC/0ozdHXBy4c1Sm+jpTLqpK3VNG6jwk8D3Ub5qM341Abkbjjf4zB3u8l3toeevfvaZyaIfTzppW08Xj7QR4OVmODW4xKnblx/sS7lOetJSyDHqS4eeHlfNwDAOQ9oJiVPcLPZDZGW04tg3bAhGuOvbu64EN2wsQjDeOH1uHoCk21ohCyyXoOFNTTgppwildO6/rAp3RLewsf1/Eq09MVawmZlEEjvzVqbznLv7Kav3+6KBWl4fTkHJXcqTBIiGXDyPzslzO2HqG6SZtLFa4S8Jd5oqMxoUYicG2ZADqm+u4RxBaX6XucEEYPWxixocnHVrpg1j1L9wrElL
+ooRs7i2wucTKeY5No6QqbNOWhrrYtZQYKq0z3a03uv3V4k3i0uFLrYpDSHsqunE2MUQSvPDQU+GGd5YHMZ9+FY4oiknqEMhRw4O0XXk+QXSivv9QX9suP4eHfRARD+Bz3Mc7BNcpMSzAkxZpZMq8F4MoqDO/N0+UHSmZl6D55H6QieZLFQHuIEqyzfj9oynZ5M0Hpgc6LA7Ezr7qpNz1TA3XG8uV7IrxWcGU1DEqhZhscmt7U4GP9Jl49HseGV13W2CHweQSVaxAVCp1eUBoVXfKrx14UNOtMpC+rMqtKHJDmOFbDPAKvCgG3cCcvAhPjt7ClF5zQqS0kSrr+x8FLtP3h6HoabPAQfeV2JhjRyOREj9CMzLJeKjPmqYpSVZYTGgBELTk6L6y9fQFjqQPBa0AfvUFJ3UIvrHYHeLvczETP7I6RKaUEdQ9I2w/GnzDBtBzePt1RRmr1KitxBm396mhuOjOkTVnCfKz0SPv8VY5fnSvIPhNz8NvVqgKHQEN
 {
  "page": {
-  "v": 19,
+  "v": 20,
   "need": 6,
-  "file": "page-19.html",
-  "sha256": "09e53c82eb5a3502bc8d62c1d525519d047f9e1247920de7ad7f4fa28b051eed"
+  "file": "page-20.html",
+  "sha256": "21706b7cb211673b54ddb4c45e1e1df0bf95e31de8d5a7b0cd3b5de17a0fc416"
  },
  "app": {
-  "code": 18,
-  "name": "1.7",
-  "file": "ledger-1.7.apk",
-  "sha256": "d9d435ba544acdae1ca852e575f33c5d5f419aa09c047216d2b9eb4f3fbe2460",
-  "note": "카카오톡으로 오는 카카오페이 결제와 송금도 적어요. 확인할 내역을 한 번에 끝내고, 답한 것은 기억해요. 계좌번호를 더 안전하게 지켜요. 한도에 따라 표정이 바뀌고, 위젯이 일곱 가지가 됐어요. 달력이 한 달씩 보이고, 통장 잔액을 알아서 맞춰요."
+  "code": 19,
+  "name": "1.8",
+  "file": "ledger-1.8.apk",
+  "sha256": "1e42b2271f5aeeb526deaddaed19142542518206307602fce51feebb13bfe785",
+  "note": "질문이 크게 줄었어요. 할인은 묻지 않고, 카드값 안내를 지출로 적지 않고, 체크카드 결제가 두 번 적히지 않아요. 카드사 앱의 알림 켜는 법도 볼 수 있어요."
  }
 }
