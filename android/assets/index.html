@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-CXN8965vBpebBvDbSa52eS34Hy/CY63WLoHqs551NtI=' 'sha256-+gQ0buNINPly5jBlBo02C8nqAYNHMiR8y5Asq2TvalE=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-Dm1HO+oGgiJnAZ4gM+SmsnWVQ5gTtzCt9tx/uVBFsu4=' 'sha256-x0mDAB1d5yZzHMDi18l3sDSO4A1VbFHQRMcoZ5MHYFw=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -260,7 +260,8 @@ function maskOld(o){if(o.mk===1)return false;o.mk=1;let hit=false;const f=(x,k)=
 function maskPlain(o){for(const t of o.tx)if(t.type==='in'&&t.cat==='이자'&&t.raw&&!t.hand)t.who=plain(t.who,t.who+' '+t.raw)}
 // 이자 알림은 "오늘은 정기이자 받는 날!"처럼 인사말로 오기도 한다. 이름을 한 가지로 적는다
 const plain=(who,b=who)=>who!==UNKNOWN&&!/이자/.test(who)?who:/저금통/.test(b)?'저금통 이자':/세이프박스/.test(b)?'세이프박스 이자':/정기\s?이자/.test(b)?'정기 이자':/이자/.test(b)?'이자':who;
-function parse(raw,o={}){raw=maskAcc(String(raw).slice(0,LONG));const p=giftOf(raw,o)||parse0(raw,o),odd=p.type!=='ignore'&&(FAR.test(raw)||!!o.doubt||!!o.chat);if(odd&&p.type==='unread')return{type:'ignore',why:'누가 보냈는지 확실하지 않은 글이에요',raw};if(p.type==='ignore'&&p.cut&&(FAR.test(raw)||o.doubt||o.chat))delete p.cut;if(odd){p.doubt=1;p.bal=p.cum=null}if(p.amt>HUGE||(p.opts||[]).some(x=>x>HUGE))return{type:'unread',raw,at:p.at};for(const k of['bal','cum'])if(p[k]>HUGE*10)p[k]=null;return p}
+// sms는 보낸 번호를 모르는 문자(아이폰)다. 누구나 보낼 수 있어 그 글의 할인으로는 이미 적은 지출을 줄이지 않는다
+function parse(raw,o={}){raw=maskAcc(String(raw).slice(0,LONG));const p=giftOf(raw,o)||parse0(raw,o),odd=p.type!=='ignore'&&(FAR.test(raw)||!!o.doubt||!!o.chat);if(odd&&p.type==='unread')return{type:'ignore',why:'누가 보냈는지 확실하지 않은 글이에요',raw};if(o.sms)p.sms=1;if(p.type==='ignore'&&p.cut&&(FAR.test(raw)||o.doubt||o.chat||o.sms))delete p.cut;if(odd){p.doubt=1;p.bal=p.cum=null}if(p.amt>HUGE||(p.opts||[]).some(x=>x>HUGE))return{type:'unread',raw,at:p.at};for(const k of['bal','cum'])if(p[k]>HUGE*10)p[k]=null;return p}
 function parse0(raw,o={}){if(!/[가-힣]{2}/.test(raw)&&AD.test(raw))return{type:'ignore',why:'광고나 결제되지 않은 알림이에요',raw};const g=eng(raw);if(g){const p=parse1(g.text,{...o,app:o.app||g.src});if(p.type!=='ignore'&&p.type!=='unread'){p.raw=raw;p.shape='eng'+p.type;p.who=g.who;if(p.type==='out')p.cat=catOf(g.who)}return p}
   const p=parse1(raw,o);
   // 카드사가 적는 “PAYPAL *가게” 같은 이름에서 진짜 가게를 꺼낸다
@@ -295,7 +296,7 @@ const PAID=/승인(?!\s?(?:번호|요청|대기|될|예정))|출금(?!\s?(?:계�
 function notice(s,src){const bank=isBank(src),card=CARDONLY.test(src)||src===NOSRC,paid=PAID.test(s),won1=`\\s*(?:금액)?\\s*[:：]?\\s*(?:${N})\\s*원`;
   if(!bank&&new RegExp(`(?:현금\\s?서비스|카드론|(?:단기|장기)\\s?카드\\s?대출)\\s*(?:승인|이용|신청)?${won1}`).test(s))return'빌린 돈이라 지출이나 수입에 넣지 않아요';
   if(card&&(new RegExp(`(?:카드\\s?대금|결제\\s?대금|이용\\s?대금|즉시\\s?결제|선\\s?결제|중도\\s?상환)${won1}`).test(s)&&!/승인/.test(s)||/(?:카드|결제|이용)\s?대금/.test(s)&&/출금/.test(s)&&!/승인|체크/.test(s)))return'카드값이에요. 통장에서 빠질 때 적어요';
-  if(paid&&!/현금\s?영수증\s?발급/.test(s)&&!/(?:매수|매도)[^|]{0,8}체결/.test(s)&&!/(?:지난\s?(?:달|주)|이번\s?(?:달|주)|이달)[^|]{0,20}(?:사용|이용|쓴|총)/.test(s)&&!/새\s?주문/.test(s))return'';
+  if(paid&&!/현금\s?영수증\s?발급/.test(s)&&!/(?:매수|매도)[^|]{0,8}체결/.test(s)&&!/(?:지난\s?(?:달|주)|이번\s?(?:달|주)|이달)[^|]{0,20}(?:사용|이용|쓴|총)/.test(s)&&!/새\s주문/.test(s)&&!new RegExp(`한도\\s?(?:상향|증액|변경)${won1}`).test(s))return'';
   const done=/승인|출금|결제\s?(?:완료|됐|되었|했|취소)|(?<!이상\s?)입금(?!\s?(?:안내|바랍|부탁|해|하))/.test(s);
   if(/입금\s?(?:을|를)?\s?(?:바랍|부탁|해\s?주|하셔야|하실)|(?:까지|계좌로)\s*(?:입금|납부|송금)\s?(?:바랍|부탁|해)|보내\s?주세요|가상\s?계좌/.test(s)&&!/출금/.test(s))return'돈을 보내 달라는 안내예요';
   if(/입금(?:이|을)?\s*확인/.test(s)&&!/잔액/.test(s))return'가게가 입금을 확인했다는 안내예요';
@@ -305,12 +306,12 @@ function notice(s,src){const bank=isBank(src),card=CARDONLY.test(src)||src===NOS
   if(/미납|연체|분할\s?납부로|할부\s?(?:로\s?)?전환|이월\s?약정|리볼빙/.test(s)&&!bank)return'카드값 안내예요. 통장에서 빠질 때 적어요';
   if(/카드\s?대금|결제\s?대금|이용\s?대금|즉시\s?결제|선\s?결제|중도\s?상환/.test(s)&&(CARDONLY.test(src)||src===NOSRC))return'카드값이에요. 통장에서 빠질 때 적어요';
   if(/현금\s?서비스|카드론|(?:단기|장기)\s?카드\s?대출/.test(s)&&!bank)return'빌린 돈이라 지출이나 수입에 넣지 않아요';
-  if(/한도(?:가|를)?[^|]{0,20}(?:변경|상향|하향|조정|증액)/.test(s))return'한도 안내예요';
+  if(/한도(?:가|를)?[^|]{0,20}(?:변경|상향|하향|조정|증액)|한도\s?(?:상향|증액)/.test(s))return'한도 안내예요';
   if(/현금\s?영수증/.test(s)&&!/승인|출금/.test(s))return'현금영수증 안내예요';
   if(/(?:매수|매도)[^|]{0,8}체결/.test(s))return'주식 거래 알림이에요';
   if(/저금통|세이프박스|옮겼어요/.test(s)&&!/승인|결제|출금|입금|이자/.test(s))return'내 통장 안에서 옮긴 돈이에요';
   if(/소득\s?공제|보험금[^|]{0,20}지급|청구\s?안내/.test(s)&&!/입금|출금/.test(s))return'결제가 아닌 안내예요';
-  if(/새\s?주문/.test(s))return'가게 주문 알림이에요';
+  if(/새\s주문/.test(s))return'가게 주문 알림이에요';
   if(/지난\s?(?:달|주)|이번\s?(?:달|주)|이달|실적/.test(s)&&!done&&!/님이|보냈|받았/.test(s))return'쓴 돈을 모아 알려 주는 안내예요';
   return''}
 function parse1(raw,o={}){
@@ -546,14 +547,19 @@ const loose=(a,b)=>PG.test(a)||PG.test(b)||same(a,b);
 function merge(o,p){if(PG.test(o.who)&&!PG.test(p.who)){o.who=p.who;o.cat=p.cat}
   if((isPay(o.src)||o.src===NOSRC)&&!isPay(p.src)&&p.src!==NOSRC){if(o.src!==NOSRC)o.via=o.via||o.src;o.src=p.src}else if(isPay(p.src)&&p.src!==o.src)o.via=o.via||p.src;else o.via=o.via||p.via;
   o.card=o.card||p.card;if(o.bal==null&&p.bal!=null){o.bal=p.bal;o.balSrc=p.src}o.cum=o.cum??p.cum;o.inst=o.inst||p.inst;o.fx=o.fx||p.fx;o.seen=[...new Set([...(o.seen||[]),...(p.seen||[origin(p)])])];o.log=[...(o.log||[]),...(p.log||[{raw:p.raw,at:p.at,got:p.got}])];
-  if(o.alt===p.amt)o.amt=p.amt;delete o.alt;if(p.cut&&!o.cut)o.cut=p.cut;if(p.disc&&!o.disc&&p.disc<o.amt)o.disc=p.disc;if(!p.nt)delete o.nt;
+  if(!p.sms){if(o.alt===p.amt)o.amt=p.amt;delete o.alt;if(p.cut&&!o.cut)o.cut=p.cut;if(p.disc&&!o.disc&&p.disc<o.amt)o.disc=p.disc}if(!p.nt)delete o.nt;
   if((o.hold==='fx'||o.est)&&p.amt&&!p.est){o.amt=p.amt;o.est=null;if(o.hold==='fx')o.hold=null}}
 // 회사가 다른 카드 두 장으로 낸 것은 같은 가게, 같은 금액이어도 두 번 쓴 돈이다. 비씨카드 알림은 다른 카드사와 함께 올 수 있다
 const plastic=x=>x.src!==NOSRC&&!isPay(x.src)&&!isBank(x.src),apart=(x,p)=>plastic(x)&&plastic(p)&&firm(x.src)!==firm(p.src)&&!/BC|비씨/.test(x.src+p.src);
 // 시각이 없는 알림은 받은 때를 쓰므로 늦게 온 문자와 조금 더 벌어질 수 있다
 const late1=(x,p)=>(x.nt||p.nt)&&!(x.nt&&p.nt)&&firm(x.src)===firm(p.src)&&x.who!==UNKNOWN&&same(x.who,p.who)&&near(x,p,20*MIN);
 const twin=(x,p)=>x.type==='out'&&p.type==='out'&&!x.void&&!apart(x,p)&&((x.amt===p.amt||!!p.alt&&x.amt===p.alt||!!x.alt&&x.alt===p.amt)&&x.amt>0&&!x.est===!p.est||p.fx&&x.fx&&p.fx.amt===x.fx.amt&&p.fx.cur===x.fx.cur)&&(near(x,p,(p.fx&&x.fx&&[p.src,p.via,x.src,x.via].includes('PayPal')?12*60:5)*MIN)||late1(x,p))&&!(x.seen||[]).some(k=>(p.seen||[origin(p)]).includes(k));
-function put(st,p){const t={...p,id:st.n++,theme:null,link:p.link||null,seen:[origin(p)],log:p.log||(p.raw?[{raw:p.raw,at:p.at,got:p.got}]:[])};delete t.shape;delete t.got;delete t.sure;delete t.doubt;st.tx.push(t);return t}
+// 토스나 카카오페이로 보낸 돈은 페이 알림과 은행 출금 알림이 따로 온다. 받는 이름이 같거나 은행 쪽에 페이 이름만 있으면 한 번 보낸 돈이다
+const payFirst=new RegExp(`^(?:${PAYS}|네이버파이낸셜|비바리퍼블리카)\\s*`,'i');
+function payPair(x,p){if(!x.acct||!p.acct||isPay(x.src)===isPay(p.src)||x.link||x.dut||x.via&&x.via!==p.src&&x.src!==p.src)return false;const[w,b]=isPay(x.src)?[x,p]:[p,x];if(!isBank(b.src))return false;const n=b.who.replace(payFirst,'').trim();return!n||b.who===UNKNOWN||PG.test(b.who)||w.who!==UNKNOWN&&(flat(n)===flat(w.who)||/\*/.test(n+w.who)&&hidden(n,w.who))}
+// "가*구"와 "가친구"는 같은 이름일 수 있다
+const hidden=(a,b)=>{a=[...flat(a)];b=[...flat(b)];return a.length===b.length&&a.every((c,i)=>c==='*'||b[i]==='*'||c===b[i])};
+function put(st,p){const t={...p,id:st.n++,theme:null,link:p.link||null,seen:[origin(p)],log:p.log||(p.raw?[{raw:p.raw,at:p.at,got:p.got}]:[])};delete t.shape;delete t.got;delete t.sure;delete t.doubt;delete t.sms;st.tx.push(t);return t}
 // ---- 통장 잔액. 마지막으로 확인한 잔액에 그 뒤의 알림을 더하고 뺀다
 const floorMin=t=>Math.floor(t/MIN)*MIN,DEBIT=x=>/체크/.test(x.src+(x.raw||''));
 // 이 내역으로 은행 b의 돈이 얼마나 움직였나. 신용카드 결제는 0이고, 카드값이 빠질 때 움직인다
@@ -708,8 +714,8 @@ function put2(st,p){
   if(p.type==='move'&&p.to){const o=st.tx.find(x=>x.type==='move'&&x.to===p.to&&x.amt===p.amt&&near(x,p,5*MIN)&&x.seen.length<2&&isPay(x.src)!==isPay(p.src));
     if(o){o.seen.push(origin(p));noteBal(o,p);o.log.push({raw:p.raw,at:p.at,got:p.got});o.bank=o.bank||p.bank;track(st,p);return'같은 충전이라 하나로 합쳤어요'}}
   if(p.type==='move'&&p.self&&!p.lone){const o=st.tx.find(x=>x.self&&!x.lone&&x.self!==p.self&&!x.pair&&x.amt===p.amt&&near(x,p,10*MIN));if(o){o.pair=true;noteBal(o,p);o.log.push({raw:p.raw,at:p.at,got:p.got});o.bank=o.self==='out'?o.src:p.src;o.dest=o.self==='out'?p.src:o.src;track(st,p);return'내 계좌 이체로 합쳤어요'}}
-  if(p.type==='out'){const o=st.tx.find(x=>twin(x,p)&&(loose(x.who,p.who))&&!(x.acct&&p.acct));
-    if(o){track(st,p);if(!isBank(o.src)||o.src!==p.src)noteBal(o,p);merge(o,p);return`${o.who} · 같은 결제라 하나로 합쳤어요`}}
+  if(p.type==='out'){const o=st.tx.find(x=>twin(x,p)&&(payPair(x,p)||loose(x.who,p.who)&&!(x.acct&&p.acct)));
+    if(o){if(payPair(o,p)){const b={...p,id:st.n++,theme:null,link:null,seen:[origin(p)],log:[{raw:p.raw,at:p.at,got:p.got}]};delete b.shape;delete b.got;delete b.sms;o.mg=keepTwo(o,b);if(!isPay(p.src)){p.who=o.who}else if(p.who!==UNKNOWN)o.who=p.who}track(st,p);if(!isBank(o.src)||o.src!==p.src)noteBal(o,p);merge(o,p);return`${o.who} · 같은 결제라 하나로 합쳤어요`}}
   if(p.type==='out'){const o=debit(st,p);if(o){track(st,p);noteBal(o,p);const bank=isBank(o.src),c=bank?p:o,b=bank?o:p;if(o.est)setAmt(st,o,b.amt);if(c.who!==UNKNOWN){o.cat=c.cat;o.who=c.who}o.fx=o.fx||p.fx||null;o.hold=null;o.dc=1;delete o.acct;if(bank){if(o.bal!=null)o.balSrc=o.balSrc||o.src;o.src=p.src}else if(o.bal==null&&p.bal!=null){o.bal=p.bal;o.balSrc=p.src}
       o.card=o.card||p.card;o.cum=o.cum??p.cum;o.seen=[...(o.seen||[]),origin(p)];o.log=[...(o.log||[]),{raw:p.raw,at:p.at,got:p.got}];return`${o.who} · 같은 결제라 하나로 합쳤어요`}}
   // 토스와 은행이 같은 입금을 따로 알려 준 때
@@ -1297,7 +1303,7 @@ $('app').innerHTML='<option value="">자동으로 찾기</option>'+APPS.map(a=>`
 // 알림 여러 개를 읽어 적는다. 한 개가 잘못돼도 나머지는 적고, 못 읽은 것은 남긴다
 // 광고나 안내로 보고 적지 않은 알림을 두 주 동안 스무 개까지 남긴다. 결제를 잘못 거르지 않았는지 볼 수 있다. 대화방 글과 백업에는 넣지 않는다. 아이폰은 문자를 누가 보냈는지 몰라 대화가 남을 수 있으므로 문자도 넣지 않는다
 const skipped=(x,why)=>{const raw=maskAcc(x.raw).slice(0,300),at=+x.now;S.skip=[...(S.skip||[]).filter(y=>y.raw!==raw&&at-y.at<14*DAY),{id:S.n++,at,raw,why,src:String(x.app||x.label)}].slice(-20)};
-function take(list){let neu=0,un=0,at=0,msg='',one=null;for(const x of list){const n=S.n;let p;try{p=parse(x.raw,{app:x.app||'',now:x.now,doubt:x.doubt,chat:x.chat});if(p.doubt&&x.late)p={type:'ignore',why:'누가 보냈는지 확실하지 않은 지난 글이에요',raw:x.raw};if(x.label&&p.src===NOSRC)p.src=x.label;msg=(x.again?echo:add)(S,p)}catch{p={type:'unread',raw:maskAcc(x.raw),at:+x.now};msg=add(S,p)}
+function take(list){let neu=0,un=0,at=0,msg='',one=null;for(const x of list){const n=S.n;let p;try{p=parse(x.raw,{app:x.app||'',now:x.now,doubt:x.doubt,chat:x.chat,sms:!!(P&&P.ios&&isMsg(x.label))});if(p.doubt&&x.late)p={type:'ignore',why:'누가 보냈는지 확실하지 않은 지난 글이에요',raw:x.raw};if(x.label&&p.src===NOSRC)p.src=x.label;msg=(x.again?echo:add)(S,p)}catch{p={type:'unread',raw:maskAcc(x.raw),at:+x.now};msg=add(S,p)}
   if(p.type==='unread')un++;else if(p.type!=='ignore'&&S.n>n&&S.tx.some(t=>t.id>=n)){neu++;at=Math.max(at,p.at);one=p}if(p.type==='ignore'&&x.label&&!x.chat&&!x.doubt&&!(P&&P.ios&&isMsg(x.label)))skipped(x,p.why);S.last={raw:maskAcc(x.raw),msg}}if(recall(S)&&list.length===1&&msg==='확인이 필요해요')msg='전에 답한 대로 적었어요';if(at)M=ym(at);
   return list.length===1?(one&&one.amt?`${one.src}, ${one.who}, ${W(one.amt)} · `:'')+msg:`${neu}건 추가`+(list.length-neu-un>0?` · 이미 적혔거나 뺀 것 ${list.length-neu-un}건`:'')+(un?` · 읽지 못함 ${un}건`:'')}
 const readAll=txt=>{const l=split(txt).map(x=>({...x,app:$('app').value}));if(!l.length){$('res').textContent='알림 내용을 입력해 주세요.';return}let m;act(()=>{m=take(l)},'추가했어요');$('res').textContent=m;$('un2').hidden=false;$('raw').value='';keep();live()};

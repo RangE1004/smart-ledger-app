@@ -14,7 +14,7 @@ const open1 = async () => { sh(`adb shell am start -W -n ${A}/.MainActivity`); a
 const link = () => ev(`document.querySelector('nav [data-t=set]').click();document.querySelector('#set [data-page=link]').click()`);
 const top1 = () => sh(`adb shell dumpsys activity activities`).split('\n').filter(x => /topResumedActivity|mResumedActivity/.test(x))[0] || '';
 async function flip() { // 설정 화면의 스위치를 진짜로 누른다
-  for (let k = 0; k < 8; k++) { sh('adb shell uiautomator dump /sdcard/v.xml'); const x = sh('adb shell cat /sdcard/v.xml').split('>'); const n = x.find(y => /aerr_wait/.test(y)) || x.find(y => /android:id\/switch_widget|class="android.widget.Switch"/.test(y)) || x.find(y => /머니레스트/.test(y)); const m = n && n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (m) sh(`adb shell input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); await wait(1500); if (/allow/.test(op())) return true; }
+  for (let k = 0; k < 8; k++) { sh('adb shell uiautomator dump /sdcard/v.xml'); const x = sh('adb shell cat /sdcard/v.xml').split('>'); const n = x.find(y => /aerr_wait/.test(y)) || x.find(y => /android:id\/switch_widget|class="android.widget.Switch"/.test(y)) || x.find(y => /checkable="true"/.test(y)) || x.find(y => /머니레스트/.test(y)); if (k === 3) console.log('  스위치 찾기', x.filter(y => /text="[^"]|checkable="true"/.test(y)).map(y => (y.match(/(text|class|checkable|bounds)="[^"]*"/g) || []).join(' ')).join('\n').slice(0, 2500)); const m = n && n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (m) sh(`adb shell input tap ${(+m[1] + +m[3]) / 2 | 0} ${(+m[2] + +m[4]) / 2 | 0}`); await wait(1500); if (/allow/.test(op())) return true; }
   return false;
 }
 (async () => {
