@@ -129,12 +129,14 @@ final class Walk: XCTestCase {
     /// 자동화 목록에서 스위치가 아니라 줄을 눌러 단축어 안으로 들어갔을 때 빈 조건이 생기는지, 지우면 켜지는지 본다
     func test8Filter() throws {
         try XCTSkipUnless(Walk.ready)
-        func list() { if !tap(cuts, ["자동화"], 3) { tap(cuts, ["BackButton", "보관함"], 3); sleep(2); tap(cuts, ["자동화"], 4) }; sleep(3) }
+        func list() { for _ in 1...4 { if tap(cuts, ["자동화"], 3) { break }; tap(cuts, ["BackButton", "보관함", "뒤로", "완료"], 3); sleep(2) }; sleep(3) }
         func state(_ t: String) { for w in cuts.switches.allElementsBoundByIndex { print("스위치 \(t) \(w.label) \(w.value ?? "")") }; print("막힘 \(t) \(cuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '구성하'")).count)") }
         cuts.activate(); sleep(3); list(); shot("list", cuts); state("처음")
+        for w in cuts.switches.allElementsBoundByIndex where w.label.contains("AutoLedger") { print("칸 \(w.label) \(w.frame)") }
         let bank = NSPredicate(format: "label CONTAINS '23개의 앱'")
-        let row = cuts.switches.matching(bank).firstMatch.exists ? cuts.switches.matching(bank).firstMatch : cuts.descendants(matching: .any).matching(bank).firstMatch
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(5); shot("inside", cuts); state("들어감")
+        let row = cuts.switches.matching(bank).firstMatch
+        if row.exists { row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(5); shot("inside", cuts); state("들어감"); tap(cuts, ["편집", "Edit"], 3); sleep(3); shot("edit", cuts); state("편집") }
+        cuts.swipeDown(); sleep(2); shot("top", cuts); state("맨 위")
         // 앱 목록 옆 동그라미
         let more = cuts.buttons.matching(NSPredicate(format: "label IN {'더 보기', '간략히 보기', '펼치기', '접기', 'Show More', 'Show Less'} OR identifier CONTAINS[c] 'disclosure' OR identifier CONTAINS[c] 'expand'"))
         print("동그라미 \(more.allElementsBoundByIndex.map { "\($0.label)|\($0.identifier)|\($0.frame)" })")
