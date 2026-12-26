@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-wqSlZck8PfnSTiTmtTBsEnazWk7qLzOgxa+n63nADao=' 'sha256-7ZhWJroOhkjsZ/5WLrN9KHBuL0iAdU2CPt5pSlWBytw=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-zpOKRPjbCzjvjQZ/LYWqa2uTjwXqG8ATN/iKqX6MDMk=' 'sha256-bPDfWiTPaslpMYJ+QBtruBsSD7099Fx9uQA6mPE/5TY=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -222,7 +222,7 @@ const num=s=>+String(s).replace(/,/g,'');
 const FX={'$':'USD','US$':'USD','€':'EUR','¥':'JPY','£':'GBP',달러:'USD',엔:'JPY',유로:'EUR',위안:'CNY'};
 const CC='USD|JPY|EUR|CNY|GBP|HKD|THB|VND|TWD|SGD|AUD|CAD|PHP|MYR|IDR|CHF|NZD|INR|MOP|KHR|LAK|MNT|TRY|AED|SEK|NOK|DKK|CZK|HUF|PLN|MXN|BRL|KZT|UZS';
 const N='\\d{1,3}(?:,\\d{3})+|\\d+';
-const WORDS=/^(?:web발신|국제발신|국외발신|국내|해외|승인|매입|해외매입|해외승인|취소|부분|부분취소|승인취소|결제취소|결제|결제가|결제를|결제완료|완료|성공|정상|처리|출금|입금|이체|송금|자동|자동이체|자동납부|납부|일시불|할부|무이자|무이자할부|\d+개월|체크|체크카드|체크카드출금|체크승인|신용|신용카드|카드|카드결제|사용|이용|이용금액|결제금액|승인금액|금액|실결제|사용처|이용처|가맹점|가맹점명|승인일시|이용일시|거래일시|일시|승인번호|거래|내역|입출금|입출금내역|입출금알림|입출금안내|거래내역|입금내역|출금내역|안내|알림|내통장|입출금통장|스마트폰출금|인터넷출금|폰뱅킹|계좌|계좌로|에서|으로|원|환불|충전|자동충전|머니|페이머니|포인트|님|님이|고객님|회원님|잔액|누적|현금|\d차|민생회복|소비쿠폰|본인|가족|법인|개인|간편결제|바로결제|QR|QR결제|현장결제|온라인|을|를|이|가|은|는|에|KRW|달러|엔|유로|위안)$/i,CCW=new RegExp(`^(?:${CC})$`,'i');
+const WORDS=/^[\d•*]*•[\d•*]*$|^(?:web발신|국제발신|국외발신|국내|해외|승인|매입|해외매입|해외승인|취소|부분|부분취소|승인취소|결제취소|결제|결제가|결제를|결제완료|완료|성공|정상|처리|출금|입금|이체|송금|자동|자동이체|자동납부|납부|일시불|할부|무이자|무이자할부|\d+개월|체크|체크카드|체크카드출금|체크승인|신용|신용카드|카드|카드결제|사용|이용|이용금액|결제금액|승인금액|금액|실결제|사용처|이용처|가맹점|가맹점명|승인일시|이용일시|거래일시|일시|승인번호|거래|내역|입출금|입출금내역|입출금알림|입출금안내|거래내역|입금내역|출금내역|안내|알림|내통장|입출금통장|스마트폰출금|인터넷출금|폰뱅킹|계좌|계좌로|에서|으로|원|환불|충전|자동충전|머니|페이머니|포인트|님|님이|고객님|회원님|잔액|누적|현금|\d차|민생회복|소비쿠폰|본인|가족|법인|개인|간편결제|바로결제|QR|QR결제|현장결제|온라인|을|를|이|가|은|는|에|KRW|달러|엔|유로|위안)$/i,CCW=new RegExp(`^(?:${CC})$`,'i');
 const VERB=/^(?:결제|승인|취소|출금|입금|이체|송금|사용|충전|환불|처리|완료|접수)(?:이|가|을|를)?(?:되었습니다|됐습니다|됐어요|되었어요|했어요|했습니다|하셨습니다|됨|완료)?[.!]*$|^(?:되었습니다|됐어요|되었어요|했어요|했습니다|보냈어요|받았어요|완료되었습니다|완료됐어요|있습니다|보냈습니다|받았습니다)[.!]*$/;
 
 function clean(raw){return String(raw).replace(/\[KB\]/g,'[KB국민은행] ').replace(/\[NH\]/g,'[NH농협은행] ').replace(/(?<![A-Za-z가-힣])(?:IBK\s?)?기업은행|(?<![A-Za-z])IBK(?!\s?기업|[A-Za-z])/g,'IBK기업은행').replace(/\[?(?:Web|국제|국외)\s?발신\]?/gi,' ').replace(/[⎸│｜\n\r]+/g,' | ').replace(/[₩￦]\s*([\d,]+)(?!\s*원)/g,'$1원').replace(/KRW\s*([\d,]+)(?:\.0+)?/gi,'$1원')
@@ -249,7 +249,14 @@ const FAR=/(?:국제|국외)\s?발신/;
 const GIFT=/^\[카카오페이 송금\] ([^\n]{1,20})\n(\d{1,3}(?:,\d{3})+|\d+)\s?원을\s?(보냈|받았)어요$/,PAYG='카카오페이';
 function giftOf(raw,o){const m=o.chat&&raw.match(GIFT);if(!m||!num(m[2]))return null;const out=m[3]==='받았',at=+(o.now||new Date());
   return{type:out?'out':'in',amt:num(m[2]),fx:null,src:PAYG,via:null,card:null,acc:null,who:m[1],at,got:at,inst:0,bal:null,cum:null,shape:'gift'+(out?'out':'in'),raw,hold:null,note:'',cat:out?'송금':'입금',gift:1,...out&&{acct:true}}}
-function parse(raw,o={}){raw=String(raw).slice(0,LONG);const p=giftOf(raw,o)||parse0(raw,o),odd=p.type!=='ignore'&&(FAR.test(raw)||!!o.doubt||!!o.chat);if(odd&&p.type==='unread')return{type:'ignore',why:'누가 보냈는지 확실하지 않은 글이에요',raw};if(odd){p.doubt=1;p.bal=p.cum=null}if(p.amt>HUGE||(p.opts||[]).some(x=>x>HUGE))return{type:'unread',raw,at:p.at};for(const k of['bal','cum'])if(p[k]>HUGE*10)p[k]=null;return p}
+// 알림에 가리지 않은 계좌번호가 있으면 앞 3자리와 끝 4자리만 남긴다. 전화번호와 금액은 그대로 둔다. 붙여 쓴 번호는 •로 가려 지금까지처럼 통장 구분에 쓰지 않는다
+const ACCNO=/(?<![\d,.*•-])(?:\d{2,6}(?:-\d{1,8}){1,4}|\d{10,16})(?![\d*•-]|[,.]\d|\s*원)/g;
+const maskAcc=t=>String(t).replace(ACCNO,m=>{const n=m.replace(/-/g,'').length;if(n<10||n>16||/^0\d{1,2}-\d{3,4}-\d{4}$|^01\d{9}$/.test(m))return m;let i=0;const dash=m.includes('-');return m.replace(/\d/g,d=>{i++;return i<=3||i>n-4?d:dash||i===n-4?'*':'•'})});
+// 예전에 적은 글과 통장 이름표도 한 번 가린다. 가릴 것이 있었으면 true
+function maskOld(o){if(o.mk===1)return false;o.mk=1;let hit=false;const f=(x,k)=>{if(x&&typeof x[k]==='string'){const v=maskAcc(x[k]);if(v!==x[k]){x[k]=v;hit=true}}},tx=t=>{if(!t)return;f(t,'raw');f(t,'acc');for(const l of t.log||[])f(l,'raw')};
+  o.tx.forEach(tx);for(const w of o.twice||[])tx(w.p);for(const u of o.unread||[])f(u,'raw');f(o.last,'raw');
+  for(const k of Object.keys(o.marks||{})){const m=o.marks[k],v=k[0]==='b'?maskAcc(k):k;if(m.pair)f(m,'pair');if(v!==k&&!o.marks[v]){delete o.marks[k];o.marks[v]=m;hit=true}}return hit}
+function parse(raw,o={}){raw=maskAcc(String(raw).slice(0,LONG));const p=giftOf(raw,o)||parse0(raw,o),odd=p.type!=='ignore'&&(FAR.test(raw)||!!o.doubt||!!o.chat);if(odd&&p.type==='unread')return{type:'ignore',why:'누가 보냈는지 확실하지 않은 글이에요',raw};if(odd){p.doubt=1;p.bal=p.cum=null}if(p.amt>HUGE||(p.opts||[]).some(x=>x>HUGE))return{type:'unread',raw,at:p.at};for(const k of['bal','cum'])if(p[k]>HUGE*10)p[k]=null;return p}
 function parse0(raw,o={}){if(!/[가-힣]{2}/.test(raw)&&AD.test(raw))return{type:'ignore',why:'광고나 결제되지 않은 알림이에요',raw};const g=eng(raw);if(g){const p=parse1(g.text,{...o,app:o.app||g.src});if(p.type!=='ignore'&&p.type!=='unread'){p.raw=raw;p.shape='eng'+p.type;p.who=g.who;if(p.type==='out')p.cat=catOf(g.who)}return p}
   const p=parse1(raw,o);
   // 카드사가 적는 “PAYPAL *가게” 같은 이름에서 진짜 가게를 꺼낸다
@@ -312,7 +319,7 @@ function parse1(raw,o={}){
   if(!isIn&&real(site)&&!canon(site).match(new RegExp(`^(?:${SRC.source})$`,'i')))who=site;
   const person=tag(isIn?'(?:보낸|보내는|보내신)\\s?(?:분|사람)|입금자명?|송금인':'(?:받는|받으시는|받으신)\\s?(?:분|사람)|수취인').replace(/\s?님$/,'');if(!cancel&&real(person)&&/송금|이체|보냈|받/.test(b))who=person;
   // "신한 1234 (홍*동)계좌로 송금"처럼 받는 사람이 적혀 있으면 내 계좌인지 남의 계좌인지 모르므로 묻는다
-  const to=!isIn&&!cancel&&(String(raw).match(/\d{3,}\s*\(([가-힣][가-힣*]{1,4})\)\s*(?:님\s?)?(?:의\s?)?계좌로/)||String(raw).match(/([가-힣][가-힣*]{1,4})\s?님(?:의)?\s+[^\s,\d]{0,8}\s*[\d*-]*\s*계좌로/)||[])[1];if(to)who=to;
+  const to=!isIn&&!cancel&&(String(raw).match(/\d{3,}\s*\(([가-힣][가-힣*]{1,4})\)\s*(?:님\s?)?(?:의\s?)?계좌로/)||String(raw).match(/([가-힣][가-힣*]{1,4})\s?님(?:의)?\s+[^\s,\d]{0,8}\s*[\d*•-]*\s*계좌로/)||[])[1];if(to)who=to;
   // "김민수님이 보냈어요"는 받은 돈, "김민수님에게 보냈어요"는 보낸 돈. 이름은 다른 글자가 없을 때만 쓴다
   const nm=!cancel&&b.match(isIn?/([가-힣][가-힣*]{1,4})\s?님(?:이|께서|으로부터|에게서|에게|께)/:/([가-힣][가-힣*]{1,4})\s?님(?:에게|께|한테)/);if(nm&&(sent||/보냈|받았|송금|이체/.test(b))&&(!who||sent||/님(?:에게|께|한테)$/.test(who)))who=nm[1];
   const fund=all.find(x=>!isPay(x)&&x!==src),pay=[src,...all].find(isPay),wal=[src,...all].find(x=>WALLET.includes(x));
@@ -364,7 +371,7 @@ function tidy(o){
   list('dutch',g=>{if(!item(g,['id','at'],['sum','asked','redo','pop'])||!Array.isArray(g.ids)||!Array.isArray(g.ppl))return false;g.ids=g.ids.filter(FIN);g.ppl=g.ppl.filter(p=>item(p,['id','amt'],['cash','drop'],['name']));
     if(g.plan!=null){const p=obj(g.plan)?g.plan:{},m={};for(const k of Object.keys(obj(p.off)?p.off:{}))if(/^\d+$/.test(k))m[k]=off(p.off[k]);const has=k=>p[k]!=null;g.plan={...has('fix')&&{fix:map(p.fix,(v,k)=>FIN(v)&&/^\d+$/.test(k))},...has('off')&&{off:m},...has('more')&&{more:(Array.isArray(p.more)?p.more:[]).filter(x=>item(x,['amt'])).map(x=>({amt:x.amt,off:off(x.off)}))}}}return g.ids.length>0&&g.ppl.length>0});
   if(!o.dutch&&(o.tx||[]).some(x=>x.dut))o.dutch=[];delete o.up;
-  strs('no','me','mycats','sent','mute','tipNo','told','noSub','wOff');nums('n','i','fee','start','bkAt');flag('own','ob','wNo','ktNo','noUp','sec','bkNo');
+  strs('no','me','mycats','sent','mute','tipNo','told','noSub','wOff');nums('n','i','fee','start','bkAt');flag('mk','own','ob','wNo','ktNo','noUp','sec','bkNo');
   if(o.start!=null&&!(Number.isInteger(o.start)&&o.start>=1&&o.start<=31))delete o.start;if(o.fee!=null&&!(o.fee>=0&&o.fee<=10))delete o.fee;
   maps('cats',str);maps('send',v=>v==='out'||v==='move');maps('auto',v=>obj(v)&&/^[yn]$/.test(v.a)&&str(v.t)&&v.t.length<=90);maps('bills',FIN);maps('wal',v=>item(v,['amt','upto']));maps('marks',v=>item(v,['v','at'],['upto','hand'],['pair'])&&str(v.src));maps('perf',v=>{if(!item(v,['goal']))return false;v.no=Array.isArray(v.no)?v.no.filter(str):[];return true});
   if(o.budget!=null){const b=obj(o.budget)?o.budget:{};o.budget={};if(b.cat!=null)o.budget.cat=map(b.cat,FIN);if(FIN(b.total))o.budget.total=b.total;if(b.only!=null)o.budget.only=!!b.only}
@@ -579,7 +586,7 @@ function add(st,p){
     // 전에 맞다고 한 친구에게 보낸 돈은 하루에 모두 더해 10만 원까지 묻지 않는다. 대화방 글은 누구나 칠 수 있어 그보다 크면 묻는다
     if(p.type==='out'&&(st.auto['gift|'+flat(p.who)]||{}).a==='y'){const l=st.tx.filter(x=>x.gift&&x.type==='out'&&flat(x.who)===flat(p.who)&&near(x,p,DAY));if(l.some(x=>near(x,p,MIN-1)&&(x.log||[]).some(g=>g.raw===p.raw)))return'이미 기록된 결제예요';if(l.reduce((a,x)=>a+x.amt,p.amt)<=AUTOMAX)p.sure=1}}
   else if(!p.gift&&!p.doubt&&p.src===PAYG){
-    const o=st.tx.find(x=>giftPair(x,p)&&x.gift);if(o){o.gifted=1;track(st,p);noteBal(o,p);o.log.push({raw:p.raw,at:p.at,got:p.got});if(p.bal!=null)setBal(st,p.src,p.bal);return'같은 송금이라 하나로 합쳤어요'}
+    const o=st.tx.find(x=>giftPair(x,p)&&x.gift);if(o){o.gifted=1;if(p.who!==UNKNOWN)o.who=p.who;track(st,p);noteBal(o,p);o.log.push({raw:p.raw,at:p.at,got:p.got});if(p.bal!=null)setBal(st,p.src,p.bal);return'같은 송금이라 하나로 합쳤어요'}
     const w=st.twice.find(x=>x.p.gift&&giftPair(x.p,p));if(w){st.twice=st.twice.filter(x=>x!==w);p.gifted=1}}
   if(p.doubt&&!p.sure){if(!p.gift&&st.twice.some(x=>x.doubt&&x.p.raw===p.raw&&near(x.p,p,DAY)))return'이미 확인을 기다리는 글이에요';
     const l=st.twice.filter(x=>x.doubt);if(l.length>=30)st.twice=st.twice.filter(x=>x!==l[0]); // 사기 문자가 쏟아져도 최근 것만 묻는다
@@ -775,7 +782,7 @@ const srcOf=(name,raw='')=>{const s=(APPNAME.find(a=>a[0].test(name))||[0,''])[1
 const SAMPLE=['[현대카드] 승인 59,800원 일시불 12/19 08:12 코레일 KTX','[카카오뱅크] 체크카드 결제 8,500원 12/19 11:40 부산역 돼지국밥','[신한카드] 승인 90,000원 일시불 12/19 18:30 해운대 횟집','[카카오뱅크] 입금 30,000원 12/19 20:05 김민수','[카카오뱅크] 입금 30,000원 12/19 20:11 이서연','[신한카드] 승인 12,000원 일시불 12/20 10:20 해운대 바다카페','[신한카드] 승인 취소 12,000원 12/20 10:24 해운대 바다카페','[네이버페이] 충전 30,000원 12/21 09:00','[현대카드] 승인 17,900원 일시불 12/21 19:20 배달의민족','[카카오뱅크] 체크카드 결제 14,200원 12/21 22:40 카카오T 택시','[신한카드] 승인 4,300원 일시불 12/22 13:05 GS25 편의점','[카카오페이] 6,800원 결제 완료 12/23 08:39 이디야커피','[KB국민은행] 체크카드 출금 6,800원 12/23 08:40 카카오페이','[KB국민은행] 출금 10,000원 12/23 12:29 카카오페이','[카카오페이] 충전 10,000원 12/23 12:29 KB국민은행','[카카오페이] 6,300원 결제 완료 12/23 12:30 김밥천국','[카카오페이] 2,500원 결제 완료 12/23 15:10 메가MGC커피',
 '[현대카드] 승인 1,200,000원 12개월 12/23 16:00 하이마트 노트북','[신한카드] 승인 50,000원 일시불 12/23 16:30 쿠팡','[신한카드] 부분취소 20,000원 12/23 18:00 쿠팡','[KB국민은행] 출금 200,000원 12/23 19:00 박지훈','[삼성카드] 해외승인 USD 32.63 12/23 21:10 AMAZON','[KB국민은행] 출금 350,000원 12/24 06:10 신한카드대금','[삼성카드] 승인거절 한도초과 45,000원 12/24 09:00 올리브영'];
 const sample=i=>parse(SAMPLE[i],{now:new Date(2026,11,24,12),year:2026});
-if(typeof module!=='undefined')module.exports={recall,preset,answerAll,keepKey,setOwn,isMe,sameNo,setBank,bankNow,tidy,dutOf,dutIn,got,owes,extra,dnet,cover,takeDut,dutFor,fixDutch,divide,splitUp,setDutch,halve,unDutch,echo,reading,purge,secret,cal,setStart,canon,counted,months,catOf,flat,same,firm,isBank,isPay,WALLET,DAY,parse,add,asks,yes,nope,blank,mine,wallets,setBal,report,share,parts,parseItems,setItems,get,back,refunded,ym,sample,SAMPLE,UNKNOWN,NOSRC,CATS,put,srcOf,split,rateAt,reprice,needDays,setAmt,banks,checkBal,addRates,rateText,ymd,setRates:r=>{RATES=r}};
+if(typeof module!=='undefined')module.exports={maskAcc,maskOld,recall,preset,answerAll,keepKey,setOwn,isMe,sameNo,setBank,bankNow,tidy,dutOf,dutIn,got,owes,extra,dnet,cover,takeDut,dutFor,fixDutch,divide,splitUp,setDutch,halve,unDutch,echo,reading,purge,secret,cal,setStart,canon,counted,months,catOf,flat,same,firm,isBank,isPay,WALLET,DAY,parse,add,asks,yes,nope,blank,mine,wallets,setBal,report,share,parts,parseItems,setItems,get,back,refunded,ym,sample,SAMPLE,UNKNOWN,NOSRC,CATS,put,srcOf,split,rateAt,reprice,needDays,setAmt,banks,checkBal,addRates,rateText,ymd,setRates:r=>{RATES=r}};
 
 // 가계부의 기본 기능 계산: 예산, 달력, 비교, 검색, 카드 실적, 정기결제, 자산, 파일 불러오기와 내보내기.
 // 화면과 떨어져 있어 컴퓨터에서 그대로 시험할 수 있다. engine.js 다음에 이어 붙인다.
@@ -1060,7 +1067,7 @@ const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+
 const D=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${hhmm(t)}`},toN=v=>{v=String(v).replace(/[,원\s]/g,'');return /^\d{1,10}$/.test(v)?+v:null};
 const quiet=!!P&&!P.apps; // 보이지 않는 화면에서는 그리지 않고 적기만 한다
 let purged=false,S,tab='home',hist=[],cur=null,Q=[],M,bw=null,bmsg='',finding=false,stack=[],wide=null,scene=null; // stack: 열어 둔 안쪽 화면, wide: 모든 날짜를 편 달
-const fill=o=>{if(o.dutch&&!(Array.isArray(o.dutch)&&o.dutch.every(g=>g&&Array.isArray(g.ids)&&Array.isArray(g.ppl))))delete o.dutch;const b=blank();for(const k in b)if(o[k]==null||Array.isArray(b[k])!==Array.isArray(o[k]))o[k]=b[k];o.tx.forEach(x=>{if(!x.hand)x.who=String(x.who).replace(/^입출금내역\s+(?=\S)/,'');x.seen=x.seen||[];x.log=x.log||[]});if(purge(o))purged=true;return o};
+const fill=o=>{if(o.dutch&&!(Array.isArray(o.dutch)&&o.dutch.every(g=>g&&Array.isArray(g.ids)&&Array.isArray(g.ppl))))delete o.dutch;const b=blank();for(const k in b)if(o[k]==null||Array.isArray(b[k])!==Array.isArray(o[k]))o[k]=b[k];o.tx.forEach(x=>{if(!x.hand)x.who=String(x.who).replace(/^입출금내역\s+(?=\S)/,'');x.seen=x.seen||[];x.log=x.log||[]});if(purge(o))purged=true;if(maskOld(o))purged=true;return o};
 const fresh=()=>{const st={...blank(),i:P?SAMPLE.length:0,own:!!P,last:null};if(!P)for(let k=0;k<3;k++)recv(st);return st};
 function recv(st){const raw=SAMPLE[st.i],msg=add(st,sample(st.i));st.i++;st.last={raw,msg}}
 const load=k=>{try{const o=JSON.parse(P?P.load():localStorage.getItem(k));return o&&Array.isArray(o.tx)?o:null}catch{return null}};
@@ -1071,6 +1078,8 @@ const latest=()=>{let a=0;for(const x of S.tx)if(x.at>a)a=x.at;return ym(a||Date
 let ver=1,snap=null,late=0,dirty=false;
 const put1=s=>{try{if(P)return P.save(s)!==false;localStorage.setItem(K,s);return true}catch{return false}};
 const flush=()=>{if(!dirty)return true;clearTimeout(late);late=0;dirty=false;snap=JSON.stringify(S);const ok=put1(snap);widget();return ok};
+// 휴대폰 밖으로 나가는 백업. 아직 옮기지 못한 전체 계좌번호가 있어도 끝 4자리만 넣는다
+const forFile=()=>JSON.stringify(S.acct&&S.acct.no?{...S,acct:{...S.acct,no:String(S.acct.no).replace(/\D/g,'').slice(-4)}}:S);
 const save=()=>{ver++;dirty=true;return flush()};
 const soon=()=>{ver++;dirty=true;if(!late)late=setTimeout(flush,30)};
 const act=(f,say='저장했어요')=>{flush();hist.push(snap=snap||JSON.stringify(S));if(hist.length>10)hist.shift();f();fixDutch(S);if(P)calm();soon();draw();toast(say)};
@@ -1157,8 +1166,8 @@ $('un').onclick=e=>{const u=e.target.dataset.u;if(u)act(()=>S.unread=S.unread.fi
 const APPS=['신한카드','삼성카드','현대카드','KB국민카드','롯데카드','우리카드','하나카드','NH농협카드','BC카드','카카오뱅크','토스뱅크','케이뱅크','KB국민은행','신한은행','우리은행','하나은행','농협은행','IBK기업은행','카카오페이','네이버페이','토스','삼성월렛'];
 $('app').innerHTML='<option value="">자동으로 찾기</option>'+APPS.map(a=>`<option>${a}</option>`).join('');$('is').innerHTML='<option value="">자동으로 찾기</option>'+APPS.map(a=>`<option>${a}</option>`).join('');
 // 알림 여러 개를 읽어 적는다. 한 개가 잘못돼도 나머지는 적고, 못 읽은 것은 남긴다
-function take(list){let neu=0,un=0,at=0,msg='',one=null;for(const x of list){const n=S.n;let p;try{p=parse(x.raw,{app:x.app||'',now:x.now,doubt:x.doubt,chat:x.chat});if(p.doubt&&x.late)p={type:'ignore',why:'누가 보냈는지 확실하지 않은 지난 글이에요',raw:x.raw};if(x.label&&p.src===NOSRC)p.src=x.label;msg=(x.again?echo:add)(S,p)}catch{p={type:'unread',raw:x.raw,at:+x.now};msg=add(S,p)}
-  if(p.type==='unread')un++;else if(p.type!=='ignore'&&S.n>n&&S.tx.some(t=>t.id>=n)){neu++;at=Math.max(at,p.at);one=p}S.last={raw:x.raw,msg}}if(recall(S)&&list.length===1&&msg==='확인이 필요해요')msg='전에 답한 대로 적었어요';if(at)M=ym(at);
+function take(list){let neu=0,un=0,at=0,msg='',one=null;for(const x of list){const n=S.n;let p;try{p=parse(x.raw,{app:x.app||'',now:x.now,doubt:x.doubt,chat:x.chat});if(p.doubt&&x.late)p={type:'ignore',why:'누가 보냈는지 확실하지 않은 지난 글이에요',raw:x.raw};if(x.label&&p.src===NOSRC)p.src=x.label;msg=(x.again?echo:add)(S,p)}catch{p={type:'unread',raw:maskAcc(x.raw),at:+x.now};msg=add(S,p)}
+  if(p.type==='unread')un++;else if(p.type!=='ignore'&&S.n>n&&S.tx.some(t=>t.id>=n)){neu++;at=Math.max(at,p.at);one=p}S.last={raw:maskAcc(x.raw),msg}}if(recall(S)&&list.length===1&&msg==='확인이 필요해요')msg='전에 답한 대로 적었어요';if(at)M=ym(at);
   return list.length===1?(one&&one.amt?`${one.src}, ${one.who}, ${W(one.amt)} · `:'')+msg:`${neu}건 추가`+(list.length-neu-un>0?` · 이미 적혔거나 뺀 것 ${list.length-neu-un}건`:'')+(un?` · 읽지 못함 ${un}건`:'')}
 const readAll=txt=>{const l=split(txt).map(x=>({...x,app:$('app').value}));if(!l.length){$('res').textContent='알림 내용을 입력해 주세요.';return}let m;act(()=>{m=take(l)},'추가했어요');$('res').textContent=m;$('un2').hidden=false;$('raw').value='';keep();live()};
 $('read').onclick=()=>readAll($('raw').value);
@@ -1166,9 +1175,9 @@ $('pst').onclick=async()=>{let t='';try{t=P?P.paste():await navigator.clipboard.
 $('un2').onclick=()=>{$('undo').onclick();$('un2').hidden=true;$('res').textContent='되돌렸어요'};
 $('hb').onclick=()=>{const a=toN($('ha').value),w=$('hw').value.trim();if(!a){$('hr').textContent='금액을 숫자로 입력해 주세요.';return}const ty=$('ht').value,when=$('hd').value?+new Date($('hd').value):Date.now();act(()=>{put(S,{type:ty,amt:a,src:$('hs').value,who:w||(ty==='in'?'수입':UNKNOWN),at:when,cat:$('hc').value||S.cats[flat(w)]||(ty==='in'?'입금':catOf(w)),memo:$('hm2').value.trim(),hand:true,hold:null,shape:'hand'+S.n});M=ym(when)},'추가했어요');$('hr').textContent=`${W(a)} 추가했어요`;$('ha').value=$('hw').value=$('hm2').value=$('hd').value='';keep()};
 $('mb').onclick=()=>{act(()=>{S.me=$('me').value.split(',').map(x=>x.trim()).filter(Boolean);setOwn(S)});$('mr').textContent='저장했어요'};
-$('bo').onclick=async()=>{$('bk').value=JSON.stringify(S);try{if(P)P.copy($('bk').value);else await navigator.clipboard.writeText($('bk').value);$('bm').textContent='복사했어요. 메모장에 붙여넣어 주세요.'}catch{$('bk').select();$('bm').textContent='길게 눌러 복사해 주세요.'}};
+$('bo').onclick=async()=>{$('bk').value=forFile();try{if(P)P.copy($('bk').value);else await navigator.clipboard.writeText($('bk').value);$('bm').textContent='복사했어요. 메모장에 붙여넣어 주세요.'}catch{$('bk').select();$('bm').textContent='길게 눌러 복사해 주세요.'}};
 $('bi').onclick=()=>{let o;try{o=JSON.parse($('bk').value);if(o&&Array.isArray(o.tx))o=o.tx.every(x=>x&&typeof x==='object'&&Number.isInteger(x.id))?tidy(o):null}catch{o=null}if(!o||!Array.isArray(o.tx)||!Number.isInteger(o.n)){$('bm').textContent='백업 글을 알아볼 수 없어요. 처음부터 끝까지 붙여넣어 주세요.';return}$('bk').value='';
-  const put=()=>{act(()=>{S=fill(o);M=latest()});setStart(S.start);M=latest();draw();stowAcc();$('bm').textContent=$('ir').textContent='내역을 되살렸어요'};
+  const put=()=>{act(()=>{const a=S.acct;S=fill(o);if(a||a===0)S.acct=a;else if(S.acct)S.acct.no=S.acct.no.replace(/\D/g,'').slice(-4);M=latest()});setStart(S.start);M=latest();draw();$('bm').textContent=$('ir').textContent='내역을 되살렸어요'};
   // 다른 앱이 보낸 파일일 수도 있고 잘못 골랐을 수도 있다. 적어 둔 내역이 있으면 묻고 나서 바꾼다
   if(!S.own||!S.tx.length)return put();
   swap1=put;$('bm').textContent='바꾸기를 누르면 되살려요.';sheet('이 백업으로 바꿀까요?',`<p>지금 내역 ${S.tx.length.toLocaleString()}건이 백업의 ${o.tx.length.toLocaleString()}건으로 바뀌어요.</p><p class="m">직접 고른 백업이 아니면 취소해 주세요.</p>`,'','<div class="row f"><button data-x="1">취소</button><button class="p" id="bgo">바꾸기</button></div>')};
@@ -1806,7 +1815,7 @@ $('bpl').hidden = !canSeal; $('bo').hidden = !!P; $('bf').hidden = here;
 $('bf').onclick = async () => {
   const pw = canSeal ? $('bpw').value : ''; if (pw && pw.length < 6) { $('bm').textContent = '암호는 6자 이상으로 정해 주세요.'; return; }
   S.bkAt = Date.now(); save(); $('bf').disabled = true; $('bm').textContent = '백업을 만들고 있어요.';
-  try { const s = JSON.stringify(S); saveFile(`가계부-백업-${ymd(Date.now())}.json`, 'application/json', pw ? await seal(s, pw) : s); $('bpw').value = ''; $('bm').textContent = '저장할 곳을 골라 주세요. 새 휴대폰의 ‘가져오기’에서 이 파일을 열면 돼요.'; } catch { $('bm').textContent = '백업을 만들지 못했어요. 다시 눌러 주세요.'; }
+  try { const s = forFile(); saveFile(`가계부-백업-${ymd(Date.now())}.json`, 'application/json', pw ? await seal(s, pw) : s); $('bpw').value = ''; $('bm').textContent = '저장할 곳을 골라 주세요. 새 휴대폰의 ‘가져오기’에서 이 파일을 열면 돼요.'; } catch { $('bm').textContent = '백업을 만들지 못했어요. 다시 눌러 주세요.'; }
   $('bf').disabled = false; draw();
 };
 const drawBack = () => $('bka').textContent = S.bkAt ? `마지막 백업 ${D(S.bkAt)}` : '아직 백업하지 않았어요';
@@ -2078,7 +2087,7 @@ let baking = false;
 async function autoBack(force) {
   const b = (quiet ? json(() => P.health(), {}) : ph.h).back, now = Date.now(); if (!P || !P.backSave || !b || baking || !S.tx.length || !force && (now - b.at < 20 * 36e5 || now - b.tried < 36e5)) return;
   baking = true;
-  try { const s = JSON.stringify(S), k = P.backKey(); P.backSave(k ? await sealKey(s, JSON.parse(k)) : s); } catch { if (force) $('abm').textContent = '백업을 만들지 못했어요. 다시 눌러 주세요.'; }
+  try { const s = forFile(), k = P.backKey(); P.backSave(k ? await sealKey(s, JSON.parse(k)) : s); } catch { if (force) $('abm').textContent = '백업을 만들지 못했어요. 다시 눌러 주세요.'; }
   baking = false;
 }
 function drawAuto() {
@@ -2186,7 +2195,7 @@ const vault = {
   async get() { try { if (P && P.reveal) return await new Promise(y => { window.onVault = v => { window.onVault = null; y(v); }; P.reveal(); }); if (P && P.prove && !await P.prove()) return null; return await vault.open(); } catch { return ''; } },
   async drop() { try { if (P && P.hide) P.hide(''); if (self.indexedDB) indexedDB.deleteDatabase('mr-vault'); } catch {} },
 };
-// 전체 번호가 가계부에 남아 있으면(1.6까지의 저장과 예전 백업) 암호화한 것을 확인한 뒤 끝 4자리만 남긴다
+// 전체 번호가 가계부에 남아 있으면(1.6까지의 저장) 암호화한 것을 확인한 뒤 끝 4자리만 남긴다
 async function stowAcc() {
   const a = S.acct, no = a && a.no; if (quiet || !no || digits(no).length <= 4) return; keepAcc(toName(a.bank), no);
   if (!await vault.put(no)) return; if (S.acct && S.acct.no === no) S.acct.no = digits(no).slice(-4); hist = []; save();

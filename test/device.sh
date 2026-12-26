@@ -122,7 +122,7 @@ sleep .5; T=$(foot); H=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+$' | t
  sleep 8; adb shell input keyevent HOME; sleep 3; adb shell am start -n "$W" >/dev/null; sleep 5; popped && { echo 'X 바로 다시 열어도 뜸'; exit 1; } || echo 'O 잠깐 나갔다 오면 다시 안 뜸'; adb shell input keyevent HOME; sleep 58; adb shell am start -n "$W" >/dev/null; sleep 4; popped && echo 'O 다시 들어가면 또 뜸' || { echo 'X 다시 들어가도 안 뜸'; exit 1; }
 # 한도·정기결제·리포트 소식과 자동 백업
 bell $A 1; adb shell input keyevent HOME; sleep 2; node test/device.js tell; sleep 1; adb shell dumpsys notification --noredact | grep -q '시험 한도의 83%' && echo 'O 소식 알림이 뜸' || { echo 'X 소식 알림이 안 뜸'; exit 1; }
-adb shell dumpsys notification --noredact | grep -A60 "pkg=$A" | grep -q 'android.largeIcon=Icon' && echo 'O 소식 알림에 표정이 붙음' || { echo 'X 소식 알림에 표정이 없음'; exit 1; }
+adb shell dumpsys notification --noredact > /tmp/bells.txt; grep -B40 -A25 '시험 한도의 83%' /tmp/bells.txt > /tmp/bell.txt || true; grep -q 'largeIcon=Icon' /tmp/bell.txt && echo 'O 소식 알림에 표정이 붙음' || { cut -c1-160 /tmp/bell.txt; echo 'X 소식 알림에 표정이 없음'; exit 1; }
 adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > shots/tell.png; adb shell cmd statusbar collapse; sleep 1
 adb shell am start -W -n $A/.MainActivity --es go report >/dev/null; sleep 3; node test/device.js gone1; node test/device.js seen
 node test/device.js backpick; adb shell uiautomator dump /sdcard/ui.xml >/dev/null; B=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -iE 'text="(save|저장)"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ' || true); echo "저장 단추 $B"; set -- $B

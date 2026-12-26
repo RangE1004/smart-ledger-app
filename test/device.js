@@ -6,7 +6,7 @@ const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promi
   A(t, '앱 화면에 붙지 못함 ' + (why || ''));
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, n) => { ws.onopen = r; ws.onerror = () => n(Error('연결 실패')); });
   let id = 0; const wait4 = {}; ws.onmessage = m => { m = JSON.parse(m.data); if (m.id) wait4[m.id](m); };
-  const ev = async e => { const r = await new Promise(k => { wait4[++id] = k; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); }); if (r.result.exceptionDetails) throw Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
+  const ev = async e => { const r = await new Promise(k => { wait4[++id] = k; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); }); if (r.error) throw Error('화면이 바뀌는 중 ' + r.error.message); if (r.result.exceptionDetails) throw Error(JSON.stringify(r.result.exceptionDetails)); return r.result.result.value; };
   const txt = s => ev(`document.querySelector(${JSON.stringify(s)}).textContent`), click = async s => { for (let i = 0; i < 30 && !await ev(`!!document.querySelector(${JSON.stringify(s)})`); i++) await wait(500); return ev(`document.querySelector(${JSON.stringify(s)}).click()`); }, tab = x => click(`nav [data-t=${x}]`), page = x => click(`#set [data-page=${x}],#hl [data-page=${x}]`);
   const has = async (s, re, why) => { let v; for (let i = 0; i < 20; i++) { v = await txt(s); if (re.test(v)) { console.log('O', why); return; } await wait(500); } throw Error(`X ${why}: ${v}`); };
   const snap = n => fs.writeFileSync(`shots/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 1e8 }));
@@ -51,7 +51,8 @@ const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promi
   if (step === 'install') { await until(`!!document.querySelector('#as[open] #ugo')`, '다시 들어와도 안내가 있음'); await ev(`document.querySelector('#ugo').click()`); A(/이 출처 허용/.test(await ev(up)), '허용 안내: ' + await ev(up)); console.log('O 설치 허용이 필요하다고 알려 줌'); }
   if (step === 'goes') { await until(`JSON.parse(Phone.fresh()).name==='9.9'||/(받고|설치하고|이어서 하고) 있어요|눌러 주세요/.test(${up})`, '허용하고 돌아오면 저절로 이어서 업데이트'); snap('u-load'); }
   if (step === 'stopped') { await until(`/취소됐어요[\\s\\S]*다시 하기/.test(${up})`, '설치 창을 닫으면 까닭과 다시 하기가 남음'); snap('u-stop'); await ev(`document.querySelector('#uga .p').click()`); await until(`/있어요|눌러 주세요/.test(${up})&&!/취소/.test(${up})`, '다시 하기'); }
-  if (step === 'look') A.equal(await ev(F + '.trouble'), '', '확인 실패');
+  // 새 화면을 받으면 앱이 화면을 다시 연다. 그 사이에 물으면 답이 없으므로 다시 묻는다
+  if (step === 'look') { let v; for (let i = 0; i < 20 && v === undefined; i++) { v = await ev(F + '.trouble').catch(() => undefined); if (v === undefined) await wait(500); } A.equal(v, '', '확인 실패'); }
   if (step === 'refused') { A(/서명이 달라서/.test(await ev(F + '.trouble')), '서명이 다른 파일을 받음'); A.equal(await ev(F + '.page'), 900); console.log('O 서명이 다른 파일은 거절'); }
   if (step === 'vault') { A.equal(await ev(`Phone.hide('110-123-456789')`), true, '암호화 저장'); A.equal(await ev(`new Promise(y=>{const w=window.onVault;window.onVault=v=>{window.onVault=w;y(v)};Phone.reveal();setTimeout(()=>y('늦음'),15000)})`), '110-123-456789'); console.log('O 보안 저장소에 넣고 다시 읽음'); }
   if (step === 'veil1' || step === 'veil0') await ev(`Phone.veil(${step === 'veil1'})`);
