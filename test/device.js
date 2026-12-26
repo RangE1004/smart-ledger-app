@@ -53,6 +53,8 @@ const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promi
   if (step === 'stopped') { await until(`/취소됐어요[\\s\\S]*다시 하기/.test(${up})`, '설치 창을 닫으면 까닭과 다시 하기가 남음'); snap('u-stop'); await ev(`document.querySelector('#uga .p').click()`); await until(`/있어요|눌러 주세요/.test(${up})&&!/취소/.test(${up})`, '다시 하기'); }
   if (step === 'look') A.equal(await ev(F + '.trouble'), '', '확인 실패');
   if (step === 'refused') { A(/서명이 달라서/.test(await ev(F + '.trouble')), '서명이 다른 파일을 받음'); A.equal(await ev(F + '.page'), 900); console.log('O 서명이 다른 파일은 거절'); }
+  if (step === 'vault') { A.equal(await ev(`Phone.hide('110-123-456789')`), true, '암호화 저장'); A.equal(await ev(`new Promise(y=>{const w=window.onVault;window.onVault=v=>{window.onVault=w;y(v)};Phone.reveal();setTimeout(()=>y('늦음'),15000)})`), '110-123-456789'); console.log('O 보안 저장소에 넣고 다시 읽음'); }
+  if (step === 'veil1' || step === 'veil0') await ev(`Phone.veil(${step === 'veil1'})`);
   if (step === 'page900') { await tab('set'); await has('#p-app', /시험화면900/, '설치 없이 화면이 바뀜'); A.equal(String(await book()), fs.readFileSync('/tmp/book', 'utf8'), '내역이 달라짐'); console.log('O 화면이 바뀌어도 내역 그대로'); await tab('home'); }
   if (step === 'recovered') { await tab('set'); await has('#upt', /최신 버전|새 버전/, '고장 난 화면에서 되돌아옴'); A(!/시험화면900/.test(await txt('#p-app'))); A.equal(String(await book()), fs.readFileSync('/tmp/book', 'utf8'), '내역이 달라짐'); await tab('home'); }
   if (step === 'offer') { await tab('set'); await ev('onFresh()'); await has('#upt', /새 버전 9\.9/, '새 앱 안내'); await has('#as', /새 버전이 나왔어요[\s\S]*9\.9/, '접속하면 업데이트 창이 뜸'); snap('u-ask'); }

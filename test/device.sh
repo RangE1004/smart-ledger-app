@@ -77,6 +77,11 @@ node test/device.js share
 adb exec-out screencap -p > shots/3-share.png
 node test/device.js tabs
 node test/device.js speed
+# 계좌번호는 암호화해 두고, 적는 동안 캡처를 막는다
+node test/device.js vault; adb shell run-as $A cat shared_prefs/vault.xml | grep -q '110-123' && { echo 'X 계좌번호가 그대로 저장됨'; exit 1; } || echo 'O 저장한 파일에 계좌번호가 없음'
+veil() { adb shell dumpsys window windows | tr -d '\r' | grep -A60 "$A/$A.MainActivity" | grep -E 'fl=|flags=' | grep -qw SECURE; }
+node test/device.js veil1; sleep 1; veil && echo 'O 계좌를 적는 동안 캡처를 막음' || { echo 'X 캡처를 막지 못함'; adb shell dumpsys window windows | grep -E 'fl=|flags=' | head; exit 1; }
+node test/device.js veil0; sleep 1; veil && { echo 'X 캡처 막기가 풀리지 않음'; exit 1; } || echo 'O 다 적으면 풀림'
 # 뒤로 단추: 안쪽 화면 > 달력 > 홈 > 앱 밖
 node test/device.js cal; for _ in 1 2; do adb shell input keyevent BACK; sleep 1; done; node test/device.js athome
 front() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $A; }
