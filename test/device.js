@@ -34,7 +34,7 @@ const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promi
   if (step === 'fixed') { const l = await txs('분류시험'); console.log('분류', l.map(t => t.cat)); A(l.length === 1 && l[0].cat !== '기타', '창에서 분류를 고치지 못함'); console.log('O 결제 창에서 분류를 고침'); }
   if (step === 'dutch') { const l = await txs('나눔시험'), g = JSON.parse(await ev('Phone.load()')).dutch || []; A(l.length === 1 && l[0].dut && g.length === 1 && g[0].ppl.length === 2 && g[0].ppl.every(p => p.amt === 3000), '창에서 나누지 못함 ' + JSON.stringify([l, g])); await tab('home'); await wait(500); snap('dut-home'); console.log('O 결제 창에서 3명으로 나눔'); }
   if (step === 'watch') { await ev(`Phone.setWatch(true,'["com.android.settings"]');Phone.setPopTop(true);onPhone()`); await tab('set'); await page('pop'); await has('#wc', /배달·쇼핑 앱을 열 때 남은 돈/, '배달 앱 알림 설정'); A(!/사용 정보 접근/.test(await txt('#wc')), '허락을 읽지 못함'); await ev(`document.querySelector('#wc').scrollIntoView()`); await wait(500); }
-  if (step === 'tell') { A.equal(await ev(`Phone.tell(11,'시험 한도의 83%를 썼어요','한도 100,000원 중 83,000원 썼어요','report')`), true, '가계부를 안 볼 때 소식 알림'); }
+  if (step === 'tell') { A.equal(await ev(`Phone.tellAs(11,'시험 한도의 83%를 썼어요','한도 100,000원 중 83,000원 썼어요','report',83)`), true, '가계부를 안 볼 때 소식 알림'); }
   if (step === 'seen') { A.equal(await ev(`Phone.tell(11,'보는 중','','report')`), false, '보고 있을 때는 알림을 보내지 않음'); console.log('O 보고 있을 때는 소식 알림을 안 보냄'); }
   if (step === 'gone1') await has('#ttl', /월간 리포트/, '소식 알림을 누르면 그 화면이 열림');
   if (step === 'backpick') { await ev(`Phone.backOff();Phone.backPick('ledger-auto.json','')`); await wait(3000); snap('back-pick'); }
