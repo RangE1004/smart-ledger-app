@@ -1,16 +1,16 @@
-aeyWiXOHRxLGnVNQiz5ZnZ0HbC9h2/7Vzf6twDQDxVtleFY5OTgFWgqvHScANJM+fsNvXWYKn2LfoWtnhCfghF+oiwxJQd3THcTwa5o8mNTqQfTyIeM/ILyq/HQQlknPRM8ehzCK56mNqAYJhv3kTwwP/wwznaTLYCj7T5ccun3rNjV8gT5brdR3mh1ckOdrupwNAbWc0l2RzRsNMU/OG3jllrDUkcaqEN05a94BmaeDFxL0OGWNTC1BP9cCsNK5jXa7dr4zSrHhGqpKpET1DZp2FfJFSGZVXWkWbJciV44XqH0l22VbEujch2WQHDEDBuxAX8PAqUxIdXQJX2elC2aeT6GttgqtkVQqCfAoJryDE0dI4n9/ah0RCEXRkrB4VxnlqfrC4gCjEE7j8zuciB+qzPoGxSmqDhQQNKhlZhpDq2AAcC4uo/iDMN0ZCVanobsYNc9ulnYSNQqyy7tjWcZiWEVrOpN331f776cWBEy/2LjVRVWHKKa6d9wS+HdK
+V52aQU1acVHyDf8WzcZIqz+iua3y+nriSPCRv3PNZ9jG0cEy7J3ssDO4otUfkoYoBxkJh9R/gRjVA+4bDQBkh2QtruHlMI6x9osWIG9oI4e9uIKi3f6zqeVtuqn+5SbYYu+aV2MAaji5+76U1Mnhv0+5XspJ6+8fhWC1Qq0AYxXHLBkmQ/GqxeR39V+GsGSVFDgJf0ydaLjHkU1WePUhbD9O/zOgBBUbqq0TwH9WA1EIqi02GWfUlzA/O9r0kLk5QVYzStlcxEPLNWkESdyUvQwsBiK85y0dI5rJk9K7px1Y3XHlTlwdAiqnUIv+5tNza8zJq9Rhkq5GzDp176TOX0ub5PBC92xlNMf3FDiAY0RZfQEehhFGYedZ0Zy4OERoSd2/T9CHYv7VSBX2lkI+JR/EUgWlmGQ8kleH1bhRvT19+MRY/cfdzUhAMWuCCbKsOvZ9LTmo8X1tzvmp0hFy979n8WwZ4dk/aKYRpSfWYhJOwAPAXtSFtJnP0/Uv3Yz+
 {
  "page": {
-  "v": 16,
+  "v": 17,
   "need": 6,
-  "file": "page-16.html",
-  "sha256": "c7f0da55f430ce39199ae7a8c25faf34c10b0a8cfc659bbbc2fd3a332fd3ee62"
+  "file": "page-17.html",
+  "sha256": "6e9b66761f51fb1b09e6af9734e57f2db6348daabe855bdac12848a87008bcb1"
  },
  "app": {
-  "code": 15,
-  "name": "1.4",
-  "file": "ledger-1.4.apk",
-  "sha256": "9c40e6463a5acdd72821e0074e74394a0ef8fe97b45a56e290563d8972ae9f16",
-  "note": "폰을 껐다 켠 뒤 같은 알림이 또 와도 두 번 더하지 않아요. 새해를 맞아 화면도 새로 꾸몄어요."
+  "code": 16,
+  "name": "1.5",
+  "file": "ledger-1.5.apk",
+  "sha256": "4ded783ec8f97979a8ab60e52d3f97bf67fc1e59202099851e082b0aef24cc95",
+  "note": "새해 해돋이 테마를 앱 전체에 새로 입혔어요. 읽은 알림 글은 휴대폰에 따로 남기지 않아요."
  }
 }
