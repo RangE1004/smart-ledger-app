@@ -105,6 +105,8 @@ final class Walk: XCTestCase {
         for b in web.checkBoxes.allElementsBoundByIndex + web.switches.allElementsBoundByIndex { b.tap() }
         for n in 1...6 { guard tap(web, ["동의하고 모두 켜기", "다음", "시작하기", "시작", "동의", "자동 기록 켜기", "알림 켜기"], 3) else { break }; sleep(3); shot("step\(n)", web); tap(board, ["허용", "Allow"], 3) }
         sleep(5); shot("bell", web); tap(web, ["단축어 연결"], 4, part: true); sleep(3); shot("connect", web); tap(web, ["알림 켜기"], 4); sleep(3); shot("ask", board); tap(board, ["허용", "Allow"], 5); sleep(8); shot("bell2", web)
+        tap(web, ["닫기"], 4); sleep(2); tap(web, ["나중에"], 2); shot("home", web)
+        for t in ["달력", "통계", "전체"] { web.tabs[t].firstMatch.exists ? web.tabs[t].firstMatch.tap() : { _ = tap(web, [t], 3) }(); sleep(1); shot("tab-" + t, web) }
     }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
     func test7Safari() {
