@@ -17,7 +17,7 @@
   let kv, inbox, photo;
   const pull = () => DB.tx('readonly', (t, set) => DB.all(t.kv, a => DB.all(t.inbox, b => DB.all(t.photo, c => set([a, Object.values(b), c])))));
   let sw = null, line = Promise.resolve();
-  try { [kv, inbox, photo] = await pull(); } catch { document.body.append(el('<div class="w"><h2>저장소를 열지 못했어요</h2><p>앱을 완전히 닫았다가 다시 열어 주세요.</p></div>', wall)); return; }
+  try { [kv, inbox, photo] = await pull(); } catch { document.body.append(el('<div class="w"><h2>가계부를 열지 못했어요</h2><p>앱을 완전히 닫았다가 다시 열어 주세요.</p></div>', wall)); return; }
   navigator.storage?.persist?.().catch(() => {});
   // 새 판은 열 때마다 확인한다. 막 열어서 아직 아무것도 누르지 않았으면 바로 바꾸고, 쓰는 중이면 다음에 열 때 바뀐다. 내역과 알림 연결은 그대로 남는다
   const had = !!navigator.serviceWorker.controller; let used = false; addEventListener('pointerdown', () => used = true, { once: true });
@@ -40,15 +40,16 @@
     take: () => kv.agreed && !stale ? JSON.stringify(inbox.slice(0, 500)) : '[]', done: id => { inbox = inbox.filter(x => x.id > id); after(() => stale || DB.tx('readwrite', t => t.inbox.delete(IDBKeyRange.upperBound(id)))); },
     widget() {}, left: (a, b) => { if (!kv.face || kv.face[0] !== a || kv.face[1] !== b) put({ face: [a, b] }); },
     pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a]),
-    health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.link && kv.heard || 0 }), booted() {},
+    health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.link && paid() ? kv.heard : 0, linked: !!(kv.link && kv.rang) }), booted() {},
     // 한도 경고는 화면이 직접 보여 준다. 정기결제와 리포트는 저절로 깨어날 수 없는 아이폰에서 앱을 연 날에도 놓치지 않게 여기서 알린다
     tell: (id, t, b) => { if (id === 11 || document.hidden || shut) return false; say(`${t}. ${b}`); return true; }, rest() {}, apps: () => '[]',
     tint: top => { bar.content = edge.style.background = top; }, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
     tidy: s => { const l = new Set(JSON.parse(s).map(String)); for (const k in photo) if (!l.has(k)) Phone.photo(+k, ''); },
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
+    prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, fresh: () => '{"can":false,"name":"1.6"}',
+    setPop() {}, fresh: () => '{"can":false,"name":"1.7"}',
   };
   // 누른 알림에 맞는 화면을 연다
   function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report'].includes(p)) setTimeout(() => window.onGo?.(p)); }
@@ -58,11 +59,11 @@
   navigator.serviceWorker.addEventListener('message', async e => {
     if (e.data?.zzuk === 'go') return goTo(e.data.page);
     if (e.data?.zzuk !== 'inbox' || !window.onPhone) return;
-    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; inbox = n[1]; joined(n[0].rang); bells = []; onPhone(); const b = bells; bells = null; await line; if (!stale) e.ports[0].postMessage({ bells: b, face: kv.face, lock: !!kv.lock }); } catch { bells = null; }
+    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; inbox = n[1]; joined(n[0]); bells = []; onPhone(); const b = bells; bells = null; await line; if (!stale) e.ports[0].postMessage({ bells: b, face: kv.face, lock: !!kv.lock }); } catch { bells = null; }
   });
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
-    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; joined(n[0].rang); inbox = n[1]; if (inbox.length) window.onPhone?.(); check(); sw?.update().catch(() => {}); } catch {}
+    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; joined(n[0]); inbox = n[1]; if (inbox.length) window.onPhone?.(); redraw(); check(); sw?.update().catch(() => {}); } catch {}
   });
 
   // ---- 화면 잠금. Face ID나 암호로 아이폰 주인인지 확인하는 패스키를 쓴다. 화면을 가리는 용도이고 내역을 암호로 바꾸지는 않는다
@@ -88,19 +89,36 @@
   const b64u = u => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   const bell = () => 'Notification' in window && Notification.permission === 'granted' && !!kv.link;
   async function subscribe() {
-    if (!('PushManager' in window)) throw Error('iOS를 새 판으로 올려 주세요');
+    if (!('PushManager' in window)) throw Error('아이폰을 최신 버전으로 업데이트해 주세요');
     if (await Notification.requestPermission() !== 'granted') throw Error('설정 앱의 알림에서 머니레스트를 켜 주세요');
     const r = await navigator.serviceWorker.ready, old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
     const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), own = (await crypto.subtle.exportKey('jwk', k.privateKey)).d, pub = await crypto.subtle.exportKey('raw', k.publicKey);
     const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
-    put({ link: btoa(JSON.stringify({ to: s.endpoint, key: b64u(s.getKey('p256dh')), auth: b64u(s.getKey('auth')), own, sub: location.origin + location.pathname })), rang: undefined }); await line;
+    put({ link: btoa(JSON.stringify({ to: s.endpoint, key: b64u(s.getKey('p256dh')), auth: b64u(s.getKey('auth')), own, sub: location.origin + location.pathname })), rang: undefined, base: undefined }); await line;
   }
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
-  async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || Notification.permission !== 'granted' || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('단축어도 새 판이 나왔어요. 단축어에 연결하기를 한 번 눌러 주세요.'); } }
+  async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || Notification.permission !== 'granted' || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('자동 기록이 더 좋아졌어요. 단축어에 연결하기를 한 번만 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
-  const old = () => kv.rv && kv.rv < +'2';
+  const old = () => kv.rv && kv.rv < +'3';
   // 단축어가 보낸 것이 처음 오면 연결된 것이다. 열려 있는 안내를 다음 단계로 넘긴다
-  const joined = at => { const was = kv.rang; kv.rang = at; if (at && !kv.got) put({ got: 1 }); if (!was && at && document.getElementById('cn')) connect(); };
+  const joined = k => { const was = kv.rang, n = kv.hits, at = kv.rang = k.rang; kv.hits = k.hits; if (at && !kv.got) put({ got: 1 }); if (!was && at) put({ base: (kv.hits || 1) - 1, ran: at }); if (at !== was || n !== kv.hits) redraw(); };
+  // 연결 검사. 단축어가 결제 글 없이 보낸 신호를 세어(hits) 어디까지 되는지 본다. base는 검사를 시작할 때까지 온 수라서, 하나 더 오면 단축어 연결이, 둘 더 오면 자동화가 된 것이다
+  // 신호는 내역에 남지 않는다. 자동화 스위치는 앱이 볼 수 없어, 고른 앱을 열게 하고 신호가 오는지로 안다. 첫 결제는 내역에 적혀야 된 것이다
+  const clock = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function paid() { if (kv.paid) return true; if (!kv.heard) return false; try { if (JSON.parse(kv.book || '{}').tx?.some(t => t.log?.length)) put({ paid: 1 }); } catch {} return !!kv.paid; }
+  const redraw = () => { const c = document.getElementById('cn'); if (c) connect(c.dataset.now === '4' ? 4 : undefined); };
+  function look() {
+    const n = kv.base == null ? 0 : (kv.hits || 0) - kv.base, b = (c, t, x = '', p = 'p ') => `<button class="${p}w" style="margin-top:10px" data-c="${c}" ${x}>${t}</button>`;
+    const l = [
+      ['알림 허용', bell(), ''],
+      ['자동 기록', !!kv.agreed, '<p>꺼져 있어요. 이 화면을 닫고 전체의 자동 기록에서 켜 주세요.</p>'],
+      ['단축어 연결', n > 0, kv.base == null ? '<p>누르고 남은 돈 알림이 뜨면 여기로 돌아오세요.</p>' + b('try', '검사하기') : Date.now() - kv.ran < 2e4 ? '<p>단축어에서 오기를 기다리고 있어요.</p>'
+        : '<p>단축어에서 아무것도 오지 않았어요. 다시 연결해 주세요. 단축어 앱에 AutoLedger가 두 개면 모두 지우고 다시 받아 주세요.</p>' + b('open', '다시 연결하기', 'data-i="2"') + b('try', '한 번 더 검사하기', '', '')],
+      ['자동화', n > 1, '<p>쿠팡이나 배달의민족을 열었다가 여기로 돌아오세요. 신호가 오면 저절로 ✓가 돼요.</p><p>열어도 남은 돈 알림이 안 뜨면 스위치 5개가 꺼져 있는 거예요.</p>' + b('open', '자동화 켜는 법 보기', 'data-i="3"')],
+      ['첫 결제', paid(), `<p>준비가 끝났어요. 결제하면 저절로 적히고 ✓가 돼요.</p><p class="m">${kv.heard ? '알림은 읽었지만 결제로 적은 것은 아직 없어요. ' : ''}은행이나 카드 앱의 알림이 아이폰에 뜨지 않은 결제는 읽을 수 없어요. 설정 앱의 알림에서 그 앱을 켜 주세요.</p>`]];
+    const at = l.findIndex(x => !x[1]);
+    return l.map(([t, ok, h], i) => `<div style="margin:12px 0"><b>${ok ? '✓' : i === at ? '●' : '○'} ${t}</b>${i === at ? h : ''}</div>`).join('') + (at < 0 || at > 2 ? b('try', '다시 검사하기', '', '') : '');
+  }
   // 지금 할 일 하나만 펼친다. 끝난 일은 저절로 접히고, 제목을 누르면 다시 볼 수 있다
   function connect(open) {
     document.getElementById('cn')?.remove();
@@ -109,16 +127,18 @@
       ['알림 허용', on, '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>'],
       ['단축어 받기', kv.got, link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요.</p><button class="p w" data-c="get">단축어 받기</button><button class="w" style="margin-top:10px" data-c="next">받았어요</button>${apple ? '' : '<button class="t" data-c="addr">안 열리면 주소 복사</button><p class="m">사파리가 열리면 화면에 적힌 대로 해요. 주소를 복사했다면 사파리 주소 칸에 붙여 넣어요.</p>'}` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>'],
       ['단축어에 연결하기', kv.rang > 0 && !old(), `<p>단축어가 물으면 이 숫자를 적고, 그다음 뜨는 창은 모두 <b>허용</b>을 눌러요. 남은 돈 알림이 오면 끝이에요.</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p><button class="p w" data-c="link">단축어에 연결하기</button><button class="t" data-c="back">단축어를 못 찾는다고 나와요</button><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`],
-      ['자동화 켜기', kv.auto || kv.heard, '<ol style="margin:0 0 14px;padding-left:20px"><li>단축어 앱에서 왼쪽 위 <b>‹</b>를 눌러 <b>보관함</b>으로 가요</li><li><b>자동화</b>를 눌러요</li><li><b>AutoLedger</b>라고 적힌 스위치 5개를 모두 켜요</li></ol><button class="p w" data-c="app">단축어 앱 열기</button><button class="w" style="margin-top:10px" data-c="done">다 켰어요</button><p class="m">하나쯤 꺼 두어도 되지만 "23개의 앱 중 하나에서 알림을 받을 때"와 "원"이 든 메시지는 꼭 켜요.</p>']];
+      ['자동화 켜기', kv.auto || kv.heard, '<ol style="margin:0 0 14px;padding-left:20px"><li>단축어 앱에서 왼쪽 위 <b>‹</b>를 눌러 <b>보관함</b>으로 가요</li><li><b>자동화</b>를 눌러요</li><li><b>AutoLedger</b>라고 적힌 스위치 5개를 모두 켜요. 단축어 안은 열지 않아도 돼요</li></ol><button class="p w" data-c="app">단축어 앱 열기</button><button class="w" style="margin-top:10px" data-c="done">다 켰어요</button><p class="m">하나쯤 꺼 두어도 되지만 "23개의 앱 중 하나에서 알림을 받을 때"와 "원"이 든 메시지는 꼭 켜요. 카카오페이를 쓰면 카카오톡 알림도 켜요. 결제 알림만 적고 대화는 저장하지 않아요.</p><p class="m">"제목을 구성하십시오"라며 안 켜지면, "제목 다음을 포함" 줄의 <b>⊖</b>를 눌러 지우고 다시 켜요. 앱 목록은 지우지 않아요.</p>'],
+      ['잘 되는지 보기', paid(), look()]];
     const now = open ?? steps.findIndex(x => !x[1]);
-    const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">${now < 0 ? '다 됐어요. 이제 결제하면 저절로 적혀요.' : '처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.'}</p>`
+    const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">${now < 0 ? `잘 되고 있어요. 마지막 결제 알림은 ${clock(kv.heard || Date.now())}에 읽었어요.` : now === 4 ? '어디까지 됐는지 앱이 직접 보고 있어요.' : '처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.'}</p>`
       + steps.map(([t, ok, h], i) => `<div class="c">${i === now ? `<h2>${i + 1}. ${t}</h2>${h}` : `<button class="t w" style="text-align:left;margin:0" data-c="open" data-i="${i}" ${on ? '' : 'disabled'}>${i + 1}. ${t}${ok ? ' ✓' : ''}</button>`}</div>`).join('') + '</div>', wall);
-    d.id = 'cn'; d.onclick = async e => {
+    d.id = 'cn'; d.dataset.now = now; d.onclick = async e => {
       const b = e.target.closest('[data-c]'), c = b?.dataset.c; if (c === 'x') { d.remove(); window.onPhone?.(); }
-      if (c === 'open') connect(+b.dataset.i); if (c === 'next') { put({ got: 1 }); connect(); } if (c === 'back') { put({ got: undefined }); connect(1); } if (c === 'done') { put({ auto: 1 }); connect(); } if (c === 'app') location.href = 'shortcuts://';
+      if (c === 'open') connect(+b.dataset.i); if (c === 'next') { put({ got: 1 }); connect(); } if (c === 'back') { put({ got: undefined }); connect(1); } if (c === 'done') { put({ auto: 1, base: (kv.hits || 1) - 1 }); connect(); } if (c === 'app') location.href = 'shortcuts://';
+      if (c === 'try') { put({ ran: Date.now(), base: kv.hits || 0 }); connect(4); setTimeout(redraw, 21e3); location.href = 'shortcuts://run-shortcut?name=AutoLedger'; }
       if (c === 'get') apple ? window.open(link) : location.href = 'x-safari-' + page; if (c === 'addr') copy(page); // 홈 화면 앱 안에서는 파일을 받지 못하고 흰 화면만 나와서 사파리로 보낸다
       if (c === 'link') location.href = 'shortcuts://run-shortcut?name=' + 'AutoLedger' + '&input=text&text=' + encodeURIComponent('zzuk:' + pin + ':' + kv.link);
-      if (c === 'bell') { e.target.disabled = true; try { await subscribe(); connect(); } catch (x) { e.target.disabled = false; document.getElementById('cne').textContent = '켜지 못했어요. ' + (x.message || ''); } }
+      if (c === 'bell') { e.target.disabled = true; try { await subscribe(); connect(); } catch (x) { e.target.disabled = false; document.getElementById('cne').textContent = '켜지 못했어요. ' + (/[가-힣]/.test(x.message) ? x.message : x.name === 'NotAllowedError' ? '설정 앱의 알림에서 머니레스트를 켜고 다시 눌러 주세요' : '인터넷 연결을 확인하고 다시 눌러 주세요'); } }
     };
     document.body.append(d);
   }
