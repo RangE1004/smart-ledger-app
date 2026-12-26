@@ -32,7 +32,7 @@ allow() { # 허락 단추를 누른다. 가상 휴대폰이 느리면 첫 누름
   done; return 0; }
 allowed() { adb shell dumpsys package $A | grep "$1: granted=true" >/dev/null; }
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then opens GrantPermissionsActivity '알림 보내기 묻기'; allow POST_NOTIFICATIONS; fi
-opens GrantPermissionsActivity '이어서 문자 읽기 묻기'; sleep 1; adb exec-out screencap -p > shots/ask1.png; allow READ_SMS; allowed READ_SMS && echo 'O 문자 읽기 허락'
+allowed READ_SMS && echo '  문자 읽기 창이 앞의 누름에 함께 허락됨' || { opens GrantPermissionsActivity '이어서 문자 읽기 묻기'; sleep 1; adb exec-out screencap -p > shots/ask1.png; allow READ_SMS; }; allowed READ_SMS && echo 'O 문자 읽기 허락'
 opens 'com.android.settings' '이어서 다른 앱 위에 표시'; sleep 1; adb exec-out screencap -p > shots/ask2.png
 for k in 1 2 3; do adb shell input keyevent BACK; sleep 2; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q Overlay || break; done; echo "뒤로 $k번"
 opens 'RequestIgnoreBatteryOptimizations' '이어서 배터리 제한 해제'; adb shell input keyevent BACK; sleep 1; node test/device.js asked
