@@ -13,7 +13,7 @@ trap 'x=$?; stall || true; [ $x = 0 ] || hang || true' EXIT
 F=$(curl -fsS --retry 6 --retry-all-errors --retry-delay 10 $U/update.txt | tail -n +2 | python3 -c 'import json,sys;print(json.load(sys.stdin)["app"]["file"])')
 adb shell settings put global hide_error_dialogs 1 # 가상 휴대폰이 느려 뜨는 창이 화면을 가리지 않게 한다
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 31 ] && adb shell pm disable-user com.google.android.gms >/dev/null # 여기서만 구글 서비스가 계속 죽으며 휴대폰을 붙잡는다
-OLD=${OLD:-ledger-0.9.apk}; NEW=$(echo $F | grep -oE '[0-9]+\.[0-9]+')
+OLD=${OLD:-ledger-1.9.apk}; NEW=$(echo $F | grep -oE '[0-9]+\.[0-9]+')
 dump() { adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/v.xml | tr '>' '\n'; }
 why() { dump | grep -o 'text="[^"]*"' | sort -u | head -40; adb shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; adb logcat -d | grep -E 'chromium|AndroidRuntime|FATAL|am_|ANR in|has died|Killing' | grep -iE 'ledger|FATAL|CONSOLE|ERROR|ANR|webview' | tail -25 | cut -c1-300; adb shell curl -sS -m 20 -o /dev/null -w '주소 답 %{http_code} %{time_total}초\n' $U/update.txt 2>&1 | tail -1 || true; adb exec-out screencap -p > /tmp/x.png; echo "SHOT $(python3 -c 'import base64;print(base64.b64encode(open("/tmp/x.png","rb").read()).decode())')"; } # 멈춘 까닭을 남긴다. 그림은 로그에서 꺼내 본다
 blind() { [ "$(dump | grep -cE 'text="[^"]+"')" -le 1 ] || return 0; echo '- 화면 읽는 도구가 글자를 못 읽어 앱을 다시 엶'; adb shell pkill uiautomator || true; open; } # 안드로이드 12의 도구는 화면이 멀쩡해도 글자를 못 읽을 때가 있다
@@ -35,6 +35,6 @@ T0=$(date +%s); saw=''; for _ in $(seq 60); do [ "$(name)" = "$NEW" ] && break; 
 # 설치가 끝나 저절로 열린 화면에 바뀐 점이 한 번 뜬다. 저절로 열리지 않았을 때만 직접 연다
 for _ in $(seq 10); do dump | grep -q '버전으로 업데이트됐어요' && break; sleep 2; done; dump | grep -q '버전으로 업데이트됐어요' || open
 see '버전으로 업데이트됐어요' '바뀐 점 안내'; adb shell input keyevent BACK; sleep 2; see '자동 기록이 꺼져' '올린 판이 덮어 설치되고 열림'
-tap '전체'; for _ in 1 2 3; do adb shell input swipe 500 1800 500 300 300; sleep 2; done; tap '버전 1'; see '업데이트 확인' '업데이트 화면'; tap '업데이트 확인'; see '최신 버전.*확인' '진짜 주소에서 서명까지 확인'
+tap '전체'; for _ in 1 2 3; do adb shell input swipe 500 1800 500 300 300; sleep 2; done; tap '버전 [0-9]'; see '업데이트 확인' '업데이트 화면'; tap '업데이트 확인'; see '최신 버전.*확인' '진짜 주소에서 서명까지 확인'
 
 open; sleep 3; dump | grep -q '새 버전이 나왔어요' && { echo 'X 끝난 뒤에도 안내가 뜸'; exit 1; } || echo 'O 다시 열어도 업데이트 안내가 없음'
