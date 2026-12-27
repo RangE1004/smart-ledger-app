@@ -1,16 +1,16 @@
-ooRs7i2wucTKeY5No6QqbNOWhrrYtZQYKq0z3a03uv3V4k3i0uFLrYpDSHsqunE2MUQSvPDQU+GGd5YHMZ9+FY4oiknqEMhRw4O0XXk+QXSivv9QX9suP4eHfRARD+Bz3Mc7BNcpMSzAkxZpZMq8F4MoqDO/N0+UHSmZl6D55H6QieZLFQHuIEqyzfj9oynZ5M0Hpgc6LA7Ezr7qpNz1TA3XG8uV7IrxWcGU1DEqhZhscmt7U4GP9Jl49HseGV13W2CHweQSVaxAVCp1eUBoVXfKrx14UNOtMpC+rMqtKHJDmOFbDPAKvCgG3cCcvAhPjt7ClF5zQqS0kSrr+x8FLtP3h6HoabPAQfeV2JhjRyOREj9CMzLJeKjPmqYpSVZYTGgBELTk6L6y9fQFjqQPBa0AfvUFJ3UIvrHYHeLvczETP7I6RKaUEdQ9I2w/GnzDBtBzePt1RRmr1KitxBm396mhuOjOkTVnCfKz0SPv8VY5fnSvIPhNz8NvVqgKHQEN
+XEj+utRpNpbPPVvxwhFqpL3VjcCLsQkQ82ekSm/MqMUxJPge5V1cbKIBYbbxjMkzwW2/xGlVQyaQWMD5pQm7jGrQAKiT2LyEIQOaXYmXJwqAtlGxmSrhX2wq8T2a+to0tZq8FsrUjCY3FjOqu2iWdyTYaVpwifHwfv32OlaxSn5vAYOGcccJuLKWaP9jLXq4TU6SwH0a6Ijjd+WqaOr6ZKPZlKmUkRaG1PRwqPdoaFDWVhpVA5A7qWqX4Myp2n24ESNt7w8D/DMyh2RUZ6VLBaFmeMpwxTZmbG2Zp78r0k8WBlmtto4Od4dO5NZFh+mBRMTfGLnJF3Jo08cONfWoivawtTE84/TxY9Ec9nErGJc6f08W4kul9IC+aIdyaPygqxc7K9wTunJmRt2+uYC/d5xyryj95aQN9HSENrFzee+ykowQHK439NCn9Iz7nafV82RvyHOSMdNLDtBqEAKrKnMQqpSFVI3056WA7l+OPyzijAhXuCErX84xOFjz+VA+
 {
  "page": {
-  "v": 20,
+  "v": 21,
   "need": 6,
-  "file": "page-20.html",
-  "sha256": "21706b7cb211673b54ddb4c45e1e1df0bf95e31de8d5a7b0cd3b5de17a0fc416"
+  "file": "page-21.html",
+  "sha256": "523e4b1955f064f28fc237baeef52e7399fed7bc7da342b0ef497992233ea94e"
  },
  "app": {
-  "code": 19,
-  "name": "1.8",
-  "file": "ledger-1.8.apk",
-  "sha256": "1e42b2271f5aeeb526deaddaed19142542518206307602fce51feebb13bfe785",
-  "note": "질문이 크게 줄었어요. 할인은 묻지 않고, 카드값 안내를 지출로 적지 않고, 체크카드 결제가 두 번 적히지 않아요. 카드사 앱의 알림 켜는 법도 볼 수 있어요."
+  "code": 20,
+  "name": "1.9",
+  "file": "ledger-1.9.apk",
+  "sha256": "8af34a00876c8ded61ba45dc847374b83439ea9b3900b384c1737ea7477f098a",
+  "note": "뜨는 창에서 질문에 답하고 더치페이도 할 수 있어요. 지역화폐와 스타벅스 카드 충전이 두 번 더해지지 않고, 홈에서 쓴 돈을 크게 보여 드려요."
  }
 }
