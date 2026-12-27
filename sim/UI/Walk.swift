@@ -116,7 +116,10 @@ final class Walk: XCTestCase {
         run("http://localhost:8123/index.html"); safari.activate(); tap(safari, ["계속", "Continue"], 6); _ = find(safari, ["줄 세 개"], 40, part: true); sleep(3); shot("page")
         tap(safari, ["PageFormatMenuButton", "페이지 메뉴"], 5); sleep(2); tap(safari, ["공유"], 5); sleep(4)
         if find(safari, ["홈 화면에 추가"], 2) == nil { tap(safari, ["더 보기"], 3); sleep(2) }
-        tap(safari, ["홈 화면에 추가"], 4); sleep(3); tap(safari, ["추가", "Add"], 5); sleep(6); shot("home")
+        tap(safari, ["홈 화면에 추가"], 4); sleep(3)
+        let form = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        _ = tap(form, ["AddToHomeScreenAddButton"], 6) || tap(safari, ["AddToHomeScreenAddButton"], 3) || tap(form, ["추가"], 3)
+        sleep(6); shot("home"); board.activate(); sleep(2)
         let icon = board.icons["머니레스트"]; print("아이콘 \(icon.waitForExistence(timeout: 10))"); icon.tap(); sleep(10); shot("app", web)
         for w in ["시작하기", "동의하고 시작하기", "알림 켜기"] { if !tap(web, [w], 6) { tap(web, [w], 3, part: true) }; sleep(3); shot("step") }
         tap(board, ["허용", "Allow"], 8)
