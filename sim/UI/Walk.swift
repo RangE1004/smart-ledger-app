@@ -129,7 +129,7 @@ final class Walk: XCTestCase {
         // 앱을 완전히 끄고, 새로 뜬 알림을 알림 센터에서 눌러 연다
         web.terminate(); sleep(3); icon.tap(); print("다시 뜸 \(note.waitForExistence(timeout: 70))"); shot("again"); sleep(8); XCUIDevice.shared.press(.home); sleep(2); web.terminate(); sleep(2)
         let a = board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.0)), b = board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)); a.press(forDuration: 0.1, thenDragTo: b); sleep(3); shot("center", board)
-        if note.exists { note.tap(); sleep(3); if board.buttons["열기"].exists { board.buttons["열기"].tap() } }; sleep(25); shot("cold", web)
+        if note.exists { note.tap(); sleep(3); shot("cold0", board); let open = board.buttons["열기"].firstMatch; if open.waitForExistence(timeout: 2) && open.isHittable { open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } }; sleep(25); shot("cold", web)
         print("창 꺼졌을 때 \(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '그만 받기'")).firstMatch.exists)")
     }
     func test7Safari() {
