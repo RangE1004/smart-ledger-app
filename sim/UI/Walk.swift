@@ -111,6 +111,20 @@ final class Walk: XCTestCase {
     /// 연결한 뒤 뒷면을 두드린 것처럼 글 없이 부른다. 화면 찍기와 글자 읽기에서 무엇을 묻는지 본다
     func test9Scan() throws { try XCTSkipUnless(Walk.ready); cuts.activate(); sleep(2); run("shortcuts://run-shortcut?name=AutoLedger"); allow(90, "off"); run("shortcuts://run-shortcut?name=AutoLedger&input=text&text=zzuk-scan:on:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"); allow(50, "forged"); run("shortcuts://run-shortcut?name=AutoLedger&input=text&text=zzuk-scan:on:eyJ0byI6Imh0dHBzOi8vd2ViLnB1c2guYXBwbGUuY29tL1FTSU0iLCJrZXkiOiJCS05aR19YMElmX2RqcWcxTGFmRHlYVDdKUWlkSFhKLTJ2aGJSOHlZRVllNUhjRzdhTTh4ODBGVGFvUkt6dXhmWGZpWGRMV1hqNzNXX2hST1A5UE82UTAiLCJhdXRoIjoiMm4wa3hULUpjc0VGOWpWV2J6Mm5SdyIsIm93biI6InExZFhwdzNVcFQ1Vk9tdV9jZl92NmloMDdBZW1zM25qeEktSldnTGNNOTQiLCJzdWIiOiJodHRwczovL3JhbmdlMTAwNC5naXRodWIuaW8vc21hcnQtbGVkZ2VyLWFwcC9hcHAvIn0%3D"); allow(60, "on"); run("shortcuts://run-shortcut?name=AutoLedger"); allow(120, "scan"); run("shortcuts://run-shortcut?name=AutoLedger"); allow(60, "scan2") }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
+    /// 처음 받는 사람처럼 사파리에서 홈 화면에 넣는다. 단추가 어디 있는지 화면과 이름을 남긴다
+    func testAHome() {
+        run("http://localhost:8123/ua.html"); safari.activate(); tap(safari, ["계속", "Continue"], 6); sleep(4); shot("ua")
+        print("UA " + safari.webViews.staticTexts.allElementsBoundByIndex.prefix(3).map(\.label).joined(separator: " | "))
+        run(site + "app/"); safari.activate(); _ = find(safari, ["홈 화면에 추가"], 60, part: true); sleep(3); shot("page", safari)
+        if !tap(safari, ["ShareButton", "공유"], 3) { tap(safari, ["PageFormatMenuButton", "MoreMenuButton", "페이지 메뉴", "더 보기", "기타"], 5); sleep(2); shot("menu", safari); tap(safari, ["ShareButton", "공유", "공유…"], 5) }
+        sleep(4); shot("share", safari)
+        if find(safari, ["홈 화면에 추가"], 2) == nil { tap(safari, ["더 보기", "View More", "기타"], 3); sleep(2); shot("more", safari) }
+        if find(safari, ["홈 화면에 추가"], 2) == nil { safari.swipeUp(); sleep(1); shot("up", safari) }
+        tap(safari, ["홈 화면에 추가"], 4); sleep(3); shot("add", safari); tap(safari, ["추가", "Add"], 5); sleep(5); shot("home", board)
+        tap(board, ["머니레스트"], 8); sleep(12); shot("app1"); shot("app2", web)
+        for w in ["시작하기", "동의하고 모두 켜기", "알림 켜기"] { tap(web, [w], 6); sleep(3); shot("step") }
+        tap(board, ["허용", "Allow"], 5); sleep(5); shot("bell")
+    }
     func test7Safari() {
         cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)
         run(site + "shortcut.html"); safari.activate(); tap(safari, ["계속", "Continue"], 3)
