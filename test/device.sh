@@ -111,8 +111,17 @@ adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 4; node test/device.
 # 창에서 더치페이를 누르고 3명을 고른다
 adb shell input keyevent HOME; sleep 1; post '결제 완료' '나눔시험에서 9,000원 결제했어요' p3
 for _ in $(seq 40); do popped && break; sleep .3; done; sleep .5; Y=$(foot); Y=$((Y-130))
-adb exec-out screencap -p > shots/dut1.png; adb shell input tap 620 $Y; sleep 1; adb exec-out screencap -p > shots/dut2.png; adb shell input tap 443 $Y; sleep 1; adb exec-out screencap -p > shots/dut3.png; sleep 6
+adb exec-out screencap -p > shots/dut1.png; adb shell input tap 620 $Y; sleep 1; adb exec-out screencap -p > shots/dut2.png; adb shell input tap 760 $Y; sleep 1; adb exec-out screencap -p > shots/dut3.png; sleep 9
 adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 4; node test/device.js dutch
+# 큰돈을 보내면 창에서 바로 묻고, 답을 누르면 앱을 열지 않아도 적힌다. 창이 뜨자마자 누른 것은 받지 않는다
+adb shell input keyevent HOME; sleep 1; post '카카오뱅크' '[카카오뱅크] 출금 300,000원 김가짜' p4
+for _ in $(seq 40); do popped && break; sleep .3; done; sleep .8; Y=$(foot); Y=$((Y-130)); adb exec-out screencap -p > shots/ask1.png; popped || { echo 'X 질문 창이 안 뜸'; exit 1; }
+adb shell input tap 190 $Y; sleep .7; adb exec-out screencap -p > shots/ask2.png; sleep 8; popped && { echo 'X 답한 뒤에도 창이 남음'; exit 1; } || echo 'O 답하면 창이 닫힘'
+front && { echo 'X 답했는데 앱이 열림'; exit 1; } || true; node test/device.js answered
+# 대신 낸 돈으로 바꾸고 요청 보내기를 누르면 요청 글까지 열린다
+post '결제 완료' '대신시험에서 8,000원 결제했어요' p5
+for _ in $(seq 40); do popped && break; sleep .3; done; sleep .8; Y=$(foot); Y=$((Y-130)); adb shell input tap 880 $Y; sleep .7; adb exec-out screencap -p > shots/paid1.png; adb shell input tap 780 $Y; sleep 6; adb exec-out screencap -p > shots/paid2.png
+front && echo 'O 요청 보내기는 앱을 염' || { echo 'X 요청 화면이 안 열림'; exit 1; }; node test/device.js paid
 # 고른 앱을 열면 남은 돈이 뜬다. 고르지 않은 앱이나 10분 안에 다시 연 때는 뜨지 않는다
 W=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.android.settings | tail -1 | tr -d '\r'); C=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.google.android.deskclock | tail -1 | tr -d '\r')
 adb shell appops set $A GET_USAGE_STATS allow; node test/device.js watch; adb exec-out screencap -p > shots/watch.png; adb shell input keyevent HOME; sleep 5
