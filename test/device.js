@@ -3,6 +3,7 @@ const { execSync } = require('child_process'), fs = require('fs'), A = require('
 const sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   let t, why; for (let i = 0; i < 200 && !t; i++) { try { const pid = sh('adb shell pidof kr.situ.ledger'); sh(`adb forward tcp:9444 localabstract:webview_devtools_remote_${pid}`); t = (await (await fetch('http://127.0.0.1:9444/json')).json()).find(x => /index\.html/.test(x.url)); } catch (e) { why = String(e.message).slice(0, 200); } if (!t) await wait(500); }
+  if (!t) try { console.log(sh('adb shell pidof kr.situ.ledger; adb shell dumpsys activity activities | grep -i -m6 resumed; adb logcat -d -t 4000 | grep -iE "situ.ledger|AndroidRuntime|chromium|ANR|lowmemory|libc *:" | tail -60')); } catch {}
   A(t, '앱 화면에 붙지 못함 ' + (why || ''));
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, n) => { ws.onopen = r; ws.onerror = () => n(Error('연결 실패')); });
   let id = 0; const wait4 = {}; ws.onmessage = m => { m = JSON.parse(m.data); if (m.id) wait4[m.id](m); };
