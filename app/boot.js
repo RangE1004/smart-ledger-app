@@ -39,31 +39,42 @@
     locked: () => !!kv.lock, setLock: b => { lock(b); return true; }, load: () => kv.book || '', save,
     take: () => kv.agreed && !stale ? JSON.stringify(inbox.slice(0, 500)) : '[]', done: id => { inbox = inbox.filter(x => x.id > id); after(() => stale || DB.tx('readwrite', t => t.inbox.delete(IDBKeyRange.upperBound(id)))); },
     widget() {}, left: (a, b) => { if (!kv.face || kv.face[0] !== a || kv.face[1] !== b) put({ face: [a, b] }); },
-    pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a]),
+    popCat: (a, b, c, d, what) => bells?.push([a, [b, c].filter(Boolean).join('\n'), what]), popAsk: (h, t, b, what) => { if (!bells) return false; if (bells.at(-1)?.[3]) bells.pop(); bells.push([t, `${b}\n눌러서 바로 답해 주세요`, what]); return true; },
+    hush: () => { sw?.getNotifications().then(l => { for (const n of l) if (/^\{"q"/.test(n.data?.what || '')) n.close(); }).catch(() => {}); },
+    // 메일 앱이 없으면 아무 일도 일어나지 않는다. 그때는 글을 복사할 수 있게 한다
+    mail: (t, b) => { location.href = `mailto:${window.mailAt}?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(b)}`; setTimeout(() => { if (!document.hidden && document.hasFocus()) noMail(b); }, 2500); return true; },
+    pop: (a, b, c) => bells?.push([a, [b, c].filter(Boolean).join('\n')]), ask: (a, n) => bells?.push([`확인할 내역 ${n}건`, a, undefined, 'asks']), // 바로 답할 수 있는 질문이면 popAsk가 이것 대신 알린다
     health: () => JSON.stringify({ access: true, bound: true, bell: bell(), pop: true, over: true, seen: !document.hidden, heard: kv.link && paid() ? kv.heard : 0, linked: !!(kv.link && kv.rang) }), booted() {},
     // 한도 경고는 화면이 직접 보여 준다. 정기결제와 리포트는 저절로 깨어날 수 없는 아이폰에서 앱을 연 날에도 놓치지 않게 여기서 알린다
-    tell: (id, t, b) => { if (id === 11 || document.hidden || shut) return false; say(`${t}. ${b}`); return true; }, rest() {}, apps: () => '[]',
+    tell: (id, t, b) => { if (id === 11 || document.hidden || shut) return false; say(id === 14 ? t : `${t}. ${b}`); return true; }, rest() {}, apps: () => '[]',
     tint: top => { bar.content = edge.style.background = top; }, askBell: () => connect(), wipe: () => { inbox = []; photo = {}; after(() => DB.tx('readwrite', t => { t.inbox.clear(); t.photo.clear(); for (const k of ['seen', 'mark', 'face']) t.kv.delete(k); t.kv.put(Date.now(), 'since'); })); },
     tidy: s => { const l = new Set(JSON.parse(s).map(String)); for (const k in photo) if (!l.has(k)) Phone.photo(+k, ''); },
     photo: (id, d) => { if (d) photo[id] = d; else delete photo[id]; after(() => DB.tx('readwrite', t => { d ? t.photo.put(d, id) : t.photo.delete(id); })); return true; }, photoOf: id => photo[id] || '',
     prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, fresh: () => '{"can":false,"name":"1.8"}',
+    setPop() {}, fresh: () => '{"can":false,"name":"1.9"}',
   };
   // 누른 알림에 맞는 화면을 연다
-  function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report'].includes(p)) setTimeout(() => window.onGo?.(p)); }
+  function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks'].includes(p)) setTimeout(() => window.onGo?.(p)); }
+  // ---- 알림을 눌러 들어오면 그 내역의 답만 고르는 창을 띄운다. 웹 앱의 알림에는 단추를 달 수 없어서다. 고를 것은 알림에 적힌 것이 아니라 지금 가계부에서 다시 만들고, 답은 안드로이드의 뜨는 창과 같은 applyFix가 적는다
+  async function tapped(t) {
+    if (t === undefined) try { t = (await DB.read()).tap; } catch {} if (!t || stale) return;
+    if (document.getElementById('boot') || shut || !window.onTap) return setTimeout(tapped, 150); if (!document.getElementById('ob').hidden) return;
+    DB.set({ tap: undefined }).catch(() => {}); if (Date.now() - t.at > 18e4) return; let f; try { f = JSON.parse(t.what); } catch { return; } if (!f || typeof f !== 'object' || f.week !== undefined && typeof f.week !== 'string') return; window.onTap(f);
+  }
+  function noMail(text) { const d = el(`<div class="c w" style="margin:0"><h2>메일 앱이 열리지 않았나요?</h2><p>글을 복사해 ${window.mailAt}으로 보내 주세요.</p><button class="p w" data-m="1">글 복사</button><button class="t w" data-m="0">닫기</button></div>`, 'position:fixed;left:16px;right:16px;bottom:24px;z-index:98'); d.onclick = e => { const k = e.target.dataset.m; if (k === '1') copy(text); if (k) d.remove(); }; document.body.append(d); }
   function copy(t) { navigator.clipboard.writeText(t).then(() => say('복사했어요'), () => say('복사하지 못했어요. 다시 눌러 주세요.')); }
 
   // 화면이 떠 있을 때 온 결제는 이 화면이 적고, 띄울 알림만 뒤쪽에 돌려준다
   navigator.serviceWorker.addEventListener('message', async e => {
-    if (e.data?.zzuk === 'go') return goTo(e.data.page);
+    if (e.data?.zzuk === 'go') { goTo(e.data.page); return tapped(); }
     if (e.data?.zzuk !== 'inbox' || !window.onPhone) return;
     try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; inbox = n[1]; joined(n[0]); bells = []; onPhone(); const b = bells; bells = null; await line; if (!stale) e.ports[0].postMessage({ bells: b, face: kv.face, lock: !!kv.lock }); } catch { bells = null; }
   });
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return;
-    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; joined(n[0]); inbox = n[1]; if (inbox.length) window.onPhone?.(); redraw(); check(); sw?.update().catch(() => {}); } catch {}
+    try { await line; const n = await pull(); if ((n[0].v || 0) !== v) return again(); kv.heard = n[0].heard; kv.rv = n[0].rv; joined(n[0]); inbox = n[1]; if (inbox.length) window.onPhone?.(); redraw(); tapped(n[0].tap); check(); sw?.update().catch(() => {}); } catch {}
   });
 
   // ---- 화면 잠금. Face ID나 암호로 아이폰 주인인지 확인하는 패스키를 쓴다. 화면을 가리는 용도이고 내역을 암호로 바꾸지는 않는다
@@ -144,5 +155,6 @@
   }
 
   for (const s of document.querySelectorAll('script[data-app]')) { const n = document.createElement('script'); n.textContent = s.textContent; document.body.append(n); }
+  if (kv.tap && Date.now() - kv.tap.at < 18e4) window.bootOut = 1; tapped(kv.tap); // 답하러 들어왔으면 로딩 화면을 짧게 보여 준다
   const go = location.hash.slice(1), ready = () => document.getElementById('boot') ? setTimeout(ready, 100) : goTo(go); if (go) ready(); // 첫 화면이 다 나온 다음에 연다
 })();
