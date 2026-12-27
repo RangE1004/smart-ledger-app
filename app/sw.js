@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-ee342c02170e', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-4a75c514017d', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -65,9 +65,12 @@ async function write() {
 // 다 답한 질문의 알림은 치운다
 const clear = async () => { for (const n of await registration.getNotifications().catch(() => [])) if (/^\{"q"/.test(n.data?.what || '')) n.close(); };
 
+// 알림에는 번호만 담는다. 금액과 고를 것은 누른 뒤 가계부에서 다시 만든다
+const slim = w => { try { const o = JSON.parse(w); return JSON.stringify(o.week ? { week: o.week } : o.q != null ? { q: o.q } : { id: o.id }); } catch {} };
+
 async function got(m) {
   // 같은 이름(tag)으로 다시 띄우면 소리 없이 글만 바뀔 수 있어, 앞의 것을 치우고 새 알림으로 띄운다. 그래야 앱을 열 때마다 보인다
-  const show = async (t, b, kind, page, what) => { if (kind) for (const n of await registration.getNotifications().catch(() => [])) if (n.data?.kind === kind) n.close(); return registration.showNotification(t, { body: b || '', icon: 'icon.png', lang: 'ko', data: { kind, page, what } }); };
+  const show = async (t, b, kind, page, what) => { if (kind) for (const n of await registration.getNotifications().catch(() => [])) if (n.data?.kind === kind) n.close(); return registration.showNotification(t, { body: b || '', icon: 'icon.png', lang: 'ko', data: { kind, page, what: slim(what) } }); };
   if (m?.rv) await DB.tx('readwrite', (t, set) => t.kv.get('hits').onsuccess = e => { t.kv.put(m.rv, 'rv'); t.kv.put(Date.now(), 'rang'); if (!m.raw) t.kv.put((e.target.result || 0) + 1, 'hits'); set(true); }).catch(() => {}); // hits: 결제 글이 없는 신호의 수. 연결 검사에 쓴다
   if (!m) return show('머니레스트', '받은 알림을 읽지 못했어요');
   let neu = false;

@@ -9,8 +9,14 @@
   // 사파리와 홈 화면 앱은 저장하는 곳이 달라서, 사파리에서는 가계부를 열지 않고 넣는 방법만 보여 준다
   if (!installed) {
     document.getElementById('boot')?.remove();
-    document.body.append(el(`<div class="w"><h2 style="font-size:1.6rem">머니레스트를 홈 화면에 넣어 주세요</h2><p class="m">넣고 나면 앱처럼 아이콘을 눌러 열 수 있어요.</p><div class="c" style="margin-top:20px"><ol style="padding-left:1.3em;margin:0;line-height:2">
-      <li>사파리에서 이 화면을 열어요</li><li><b>공유</b> 단추를 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요. <b>웹 앱으로 열기</b>가 보이면 켜 둬요</li><li>홈 화면에 생긴 <b>머니레스트</b>를 열어요</li></ol></div><p class="m">카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 사파리로 열어 주세요.</p></div>`, wall));
+    // 단추 자리와 이름은 iOS 27.2 가상 아이폰의 사파리에서 확인했다. 사파리의 Version은 iOS 번호와 같다(운영체제 번호는 18로 고정되어 있다)
+    const ua = navigator.userAgent, ver = +(/Version\/(\d+)/.exec(ua) || [])[1], talk = /KAKAOTALK/i.test(ua), other = talk || /CriOS|FxiOS|EdgiOS|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua), here = location.origin + location.pathname;
+    const pic = p => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`, step = (p, t, m = '') => `<li style="display:flex;gap:14px;align-items:center;padding:10px 0"><span style="flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft)">${pic(p)}</span><span>${t}${m ? `<br><small class="m">${m}</small>` : ''}</span></li>`;
+    const d = el(`<div class="w"><h2 style="font-size:1.5rem">머니레스트를<br>홈 화면에 넣어 주세요</h2><p class="m">한 번만 넣으면 앱처럼 아이콘을 눌러 열 수 있어요.</p>${ver && ver < 27 ? '<div class="c" style="margin-top:16px"><h2>먼저 아이폰을 업데이트해 주세요</h2><p>결제를 저절로 적으려면 iOS 27이 필요해요. 설정 > 일반 > 소프트웨어 업데이트에서 업데이트한 다음 이 화면을 다시 열어 주세요.</p></div>' : ''}
+      ${other ? `<div class="c" style="margin-top:16px"><h2>사파리로 열어 주세요</h2><p>${talk ? '카카오톡 안에서는 홈 화면에 넣을 수 없어요.' : '지금 화면에서는 설치가 끝까지 안 될 수 있어요.'}</p>${talk ? '<button class="p w" id="ext">사파리로 열기</button>' : ''}<button class="w" id="adr" style="margin-top:10px">주소 복사</button><p class="m" id="adm" role="status">안 열리면 주소를 복사해 사파리 주소 칸에 붙여 넣어요.</p></div>` : ''}
+      <div class="c" style="margin-top:16px"><ol style="list-style:none;padding:0;margin:0">${step('<path d="M4 6h16M4 12h16M4 18h10"/>', '화면 아래 주소 칸 왼쪽의 <b>줄 세 개</b>를 눌러요', '안 보이면 화면을 살짝 내려 보세요')}${step('<path d="M12 15V3m-4 4 4-4 4 4M6 11H5v10h14V11h-1"/>', '<b>공유</b>를 눌러요')}${step('<path d="m6 9 6 6 6-6"/>', '오른쪽의 <b>더 보기</b>를 눌러요')}${step('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/>', '<b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 눌러요', '웹 앱으로 열기가 보이면 켜 둬요')}<li style="display:flex;gap:14px;align-items:center;padding:10px 0"><img src="icon.png" alt="" width="44" height="44" style="flex:none;border-radius:11px"><span>홈 화면에 생긴 <b>머니레스트</b>를 열어요</span></li></ol></div></div>`, wall);
+    d.onclick = e => { if (e.target.id === 'ext') location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); if (e.target.id === 'adr') navigator.clipboard.writeText(here).then(() => 1, () => 0).then(ok => { d.querySelector('#adm').textContent = ok ? '복사했어요. 사파리를 열고 주소 칸에 붙여 넣어 주세요.' : here; }); };
+    document.body.append(d);
     return;
   }
   const say = t => { const n = el(t, 'position:fixed;left:16px;right:16px;bottom:100px;z-index:100;padding:14px 18px;border-radius:16px;background:var(--pb);color:var(--pt)'); n.role = 'status'; document.body.append(n); setTimeout(() => n.remove(), 5000); };
@@ -53,7 +59,7 @@
     prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, fresh: () => '{"can":false,"name":"1.9"}',
+    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.0"}',
   };
   // 누른 알림에 맞는 화면을 연다
   function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks'].includes(p)) setTimeout(() => window.onGo?.(p)); }
@@ -110,7 +116,7 @@
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
   async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || Notification.permission !== 'granted' || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('자동 기록이 더 좋아졌어요. 단축어에 연결하기를 한 번만 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
-  const old = () => kv.rv && kv.rv < +'4';
+  const old = () => kv.rv && kv.rv < +'5';
   // 단축어가 보낸 것이 처음 오면 연결된 것이다. 열려 있는 안내를 다음 단계로 넘긴다
   const joined = k => { const was = kv.rang, n = kv.hits, at = kv.rang = k.rang; kv.hits = k.hits; if (at && !kv.got) put({ got: 1 }); if (!was && at) put({ base: (kv.hits || 1) - 1, ran: at }); if (at !== was || n !== kv.hits) redraw(); };
   // 연결 검사. 단축어가 결제 글 없이 보낸 신호를 세어(hits) 어디까지 되는지 본다. base는 검사를 시작할 때까지 온 수라서, 하나 더 오면 단축어 연결이, 둘 더 오면 자동화가 된 것이다
