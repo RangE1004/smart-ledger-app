@@ -59,7 +59,7 @@
     prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"1.9"}',
+    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.0"}',
   };
   // 누른 알림에 맞는 화면을 연다
   function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks'].includes(p)) setTimeout(() => window.onGo?.(p)); }
@@ -116,7 +116,7 @@
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
   async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || Notification.permission !== 'granted' || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('자동 기록이 더 좋아졌어요. 단축어에 연결하기를 한 번만 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
-  const old = () => kv.rv && kv.rv < +'4';
+  const old = () => kv.rv && kv.rv < +'5';
   // 단축어가 보낸 것이 처음 오면 연결된 것이다. 열려 있는 안내를 다음 단계로 넘긴다
   const joined = k => { const was = kv.rang, n = kv.hits, at = kv.rang = k.rang; kv.hits = k.hits; if (at && !kv.got) put({ got: 1 }); if (!was && at) put({ base: (kv.hits || 1) - 1, ran: at }); if (at !== was || n !== kv.hits) redraw(); };
   // 연결 검사. 단축어가 결제 글 없이 보낸 신호를 세어(hits) 어디까지 되는지 본다. base는 검사를 시작할 때까지 온 수라서, 하나 더 오면 단축어 연결이, 둘 더 오면 자동화가 된 것이다
@@ -164,6 +164,4 @@
   if (kv.tap && Date.now() - kv.tap.at < 18e4) window.bootOut = 1; tapped(kv.tap); // 답하러 들어왔으면 로딩 화면을 짧게 보여 준다
   const go = location.hash.slice(1), ready = () => document.getElementById('boot') ? setTimeout(ready, 100) : goTo(go); if (go) ready(); // 첫 화면이 다 나온 다음에 연다
 })();
-
-// 시험용: 알림을 허용하고 처음 단추를 마치면 진짜 알림을 띄운다
-addEventListener('load', () => { let n = 0; setInterval(async () => { try { document.title = [typeof Notification === 'undefined' ? '없음' : Notification.permission, !!document.getElementById('qk'), !!window.onTap, n].join(); if (Notification.permission !== 'granted' || n || sessionStorage.fired) return; n = 1; sessionStorage.fired = 1; localStorage.setItem('ledger-start', 'done'); await DB.set({ agreed: true }); const r = await navigator.serviceWorker.ready; await r.showNotification('시험 알림', { body: '눌러 보세요', data: { what: '{"week":"지난주 52,000원 썼어요"}' } }); } catch (e) { document.body.append('시험 오류 ' + e.message); } }, 1500); });
+addEventListener('load', () => { let n = 0; setInterval(async () => { try { document.title = [typeof Notification === 'undefined' ? '없음' : Notification.permission, !!document.getElementById('qk'), !!window.onTap, n].join(); if (Notification.permission !== 'granted' || n || document.getElementById('boot')) return; n = 1; if (!localStorage.prep) { localStorage.prep = 1; localStorage.setItem('ledger-start', 'done'); await DB.set({ agreed: true }); return location.reload(); } if (sessionStorage.fired) return; sessionStorage.fired = 1; const r = await navigator.serviceWorker.ready; await new Promise(f => setTimeout(f, 6000)); await r.showNotification('시험 알림', { body: '눌러 보세요', data: { what: '{"week":"지난주 52,000원 썼어요"}' } }); } catch (e) { document.body.append('시험 오류 ' + e.message); } }, 1500); });
