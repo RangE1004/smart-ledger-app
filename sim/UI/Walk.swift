@@ -111,19 +111,23 @@ final class Walk: XCTestCase {
     /// 연결한 뒤 뒷면을 두드린 것처럼 글 없이 부른다. 화면 찍기와 글자 읽기에서 무엇을 묻는지 본다
     func test9Scan() throws { try XCTSkipUnless(Walk.ready); cuts.activate(); sleep(2); run("shortcuts://run-shortcut?name=AutoLedger"); allow(90, "off"); run("shortcuts://run-shortcut?name=AutoLedger&input=text&text=zzuk-scan:on:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"); allow(50, "forged"); run("shortcuts://run-shortcut?name=AutoLedger&input=text&text=zzuk-scan:on:eyJ0byI6Imh0dHBzOi8vd2ViLnB1c2guYXBwbGUuY29tL1FTSU0iLCJrZXkiOiJCS05aR19YMElmX2RqcWcxTGFmRHlYVDdKUWlkSFhKLTJ2aGJSOHlZRVllNUhjRzdhTTh4ODBGVGFvUkt6dXhmWGZpWGRMV1hqNzNXX2hST1A5UE82UTAiLCJhdXRoIjoiMm4wa3hULUpjc0VGOWpWV2J6Mm5SdyIsIm93biI6InExZFhwdzNVcFQ1Vk9tdV9jZl92NmloMDdBZW1zM25qeEktSldnTGNNOTQiLCJzdWIiOiJodHRwczovL3JhbmdlMTAwNC5naXRodWIuaW8vc21hcnQtbGVkZ2VyLWFwcC9hcHAvIn0%3D"); allow(60, "on"); run("shortcuts://run-shortcut?name=AutoLedger"); allow(120, "scan"); run("shortcuts://run-shortcut?name=AutoLedger"); allow(60, "scan2") }
     /// 사파리에서 받아 넣는 진짜 길. 따로 돌린다
-    /// 처음 받는 사람처럼 사파리에서 홈 화면에 넣는다. 단추가 어디 있는지 화면과 이름을 남긴다
+    /// 홈 화면에 넣은 앱에서 진짜 알림을 띄우고 눌러, 답 고르는 창이 열리는지 본다. 앱이 떠 있을 때와 꺼졌을 때
     func testAHome() {
-        run("http://localhost:8123/ua.html"); safari.activate(); tap(safari, ["계속", "Continue"], 6); sleep(4); shot("ua")
-        print("UA " + safari.webViews.staticTexts.allElementsBoundByIndex.prefix(3).map(\.label).joined(separator: " | "))
-        run(site + "app/"); safari.activate(); _ = find(safari, ["홈 화면에 추가"], 60, part: true); sleep(3); shot("page", safari)
-        if !tap(safari, ["ShareButton", "공유"], 3) { tap(safari, ["PageFormatMenuButton", "MoreMenuButton", "페이지 메뉴", "더 보기", "기타"], 5); sleep(2); shot("menu", safari); tap(safari, ["ShareButton", "공유", "공유…"], 5) }
-        sleep(4); shot("share", safari)
-        if find(safari, ["홈 화면에 추가"], 2) == nil { tap(safari, ["더 보기", "View More", "기타"], 3); sleep(2); shot("more", safari) }
-        if find(safari, ["홈 화면에 추가"], 2) == nil { safari.swipeUp(); sleep(1); shot("up", safari) }
-        tap(safari, ["홈 화면에 추가"], 4); sleep(3); shot("add", safari); tap(safari, ["추가", "Add"], 5); sleep(5); shot("home", board)
-        tap(board, ["머니레스트"], 8); sleep(12); shot("app1"); shot("app2", web)
-        for w in ["시작하기", "동의하고 모두 켜기", "알림 켜기"] { tap(web, [w], 6); sleep(3); shot("step") }
-        tap(board, ["허용", "Allow"], 5); sleep(5); shot("bell")
+        run("http://localhost:8123/index.html"); safari.activate(); tap(safari, ["계속", "Continue"], 6); _ = find(safari, ["줄 세 개"], 40, part: true); sleep(3); shot("page")
+        tap(safari, ["PageFormatMenuButton", "페이지 메뉴"], 5); sleep(2); tap(safari, ["공유"], 5); sleep(4)
+        if find(safari, ["홈 화면에 추가"], 2) == nil { tap(safari, ["더 보기"], 3); sleep(2) }
+        tap(safari, ["홈 화면에 추가"], 4); sleep(3); tap(safari, ["추가", "Add"], 5); sleep(6); shot("home")
+        let icon = board.icons["머니레스트"]; print("아이콘 \(icon.waitForExistence(timeout: 10))"); icon.tap(); sleep(10); shot("app", web)
+        for w in ["시작하기", "동의하고 시작하기", "알림 켜기"] { if !tap(web, [w], 6) { tap(web, [w], 3, part: true) }; sleep(3); shot("step") }
+        tap(board, ["허용", "Allow"], 8)
+        let note = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS '시험 알림'")).firstMatch
+        print("알림 뜸 \(note.waitForExistence(timeout: 25))"); shot("note"); if note.exists { note.tap() }; sleep(6); shot("tapped", web)
+        print("창 떠 있을 때 \(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '그만 받기'")).firstMatch.exists)")
+        // 앱을 완전히 끄고, 새로 뜬 알림을 알림 센터에서 눌러 연다
+        web.terminate(); sleep(3); icon.tap(); sleep(9); shot("again"); XCUIDevice.shared.press(.home); sleep(2); web.terminate(); sleep(2)
+        let a = board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.0)), b = board.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)); a.press(forDuration: 0.1, thenDragTo: b); sleep(3); shot("center", board)
+        if note.exists { note.tap(); sleep(3); if board.buttons["열기"].exists { board.buttons["열기"].tap() } }; sleep(9); shot("cold", web)
+        print("창 꺼졌을 때 \(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '그만 받기'")).firstMatch.exists)")
     }
     func test7Safari() {
         cuts.launch(); sleep(3); tap(cuts, ["계속", "Continue"], 6); sleep(1)

@@ -33,7 +33,7 @@ jobs:
           if [ -n "$NEXT" ]; then run -only-testing:UI/Walk/test1Install; export TEST_RUNNER_READY=1; sleep 5; xcrun simctl shutdown $U; python3 lab.py ~/Library/Developer/CoreSimulator/Devices/$U/data $NEXT || true; xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null; sleep 60; fi
           (xcrun simctl spawn $U log stream --level debug --style compact --predicate '(process == "Shortcuts" OR process == "BackgroundShortcutRunner" OR process == "siriactionsd") AND subsystem BEGINSWITH "com.apple.shortcuts"' > /tmp/stream 2>&1 &)
           [ "${{ matrix.part }}" = "웹 앱" ] && ONLY="-only-testing:UI/Walk/test6WebApp" || ONLY="-skip-testing:UI/Walk/test6WebApp -skip-testing:UI/Walk/test7Safari"
-          ONLY="-only-testing:UI/Walk/testAHome"; mkdir -p /tmp/ua; echo '<meta charset=utf-8><meta name=viewport content="width=device-width"><p id=a></p><script>a.textContent=navigator.userAgent</script>' > /tmp/ua/ua.html; (python3 -m http.server 8123 -d /tmp/ua >/dev/null 2>&1 &)
+          ONLY="-only-testing:UI/Walk/testAHome"; (python3 -m http.server 8123 -d www >/dev/null 2>&1 &)
           run $ONLY
           date; grep -a 'WFTextActionText = "[^<]' /tmp/stream | cut -c1-3000 | tail -120 | sed 's/^/TXT /'; grep -aE 'Started workflow run|hydrate|egistered trigger|Registering trigger|Received.*event' /tmp/stream | cut -c1-400 | tail -40 | sed 's/^/TRG /'
           grep -a -A3 -E '(WFTextAction|WFDownloadURLAction|WFGetDictionaryValueAction).*finished with|WFWebView|rror Domain' /tmp/stream | cut -c1-500 | tail -120 | sed 's/^/WEB /'
