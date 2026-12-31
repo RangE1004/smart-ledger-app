@@ -1,5 +1,5 @@
 #!/bin/bash
-# 가상 휴대폰의 홈 화면에 위젯 일곱 가지를 꺼내 눈으로 볼 그림을 남긴다
+# 가상 휴대폰의 홈 화면에 위젯 여덟 가지를 꺼내 눈으로 볼 그림을 남긴다
 set -euo pipefail
 A=kr.situ.ledger; mkdir -p shots
 # 그림을 작게 이어 붙여 기록에 글로도 남긴다. 결과 파일을 내려받지 못하는 곳에서도 볼 수 있다
@@ -20,7 +20,7 @@ adb shell settings put global hide_error_dialogs 1; adb shell cmd notification a
 open() { adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 4; }
 open; node test/device.js seed; open; node test/device.js board
 count() { adb shell dumpsys appwidget | tr -d '\r' | sed -n '/^Widgets:/,/^Hosts:/p' | grep -c "provider=.*$A" || true; }
-for w in left today bank cats recent cal sum; do
+for w in cards left today bank cats recent cal sum; do
   n=$(count); open; node test/device.js pin $w; sleep 3
   for k in 1 2 3 4; do
     adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 || true
