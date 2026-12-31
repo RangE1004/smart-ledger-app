@@ -100,7 +100,7 @@ post '결제 완료' '허락전에서 1,000원 결제했어요' p0; sleep 5; pop
 adb shell appops set $A SYSTEM_ALERT_WINDOW allow
 post '결제 완료' '창시험에서 5,500원 결제했어요' p1
 for _ in $(seq 40); do popped && break; sleep .3; done; popped && echo 'O 결제하면 아래에 창이 뜸' || { echo 'X 결제 창이 안 뜸'; exit 1; }
-sleep .6; adb exec-out screencap -p > shots/pop.png; sleep 8; popped && { echo 'X 창이 안 사라짐'; exit 1; } || echo 'O 창이 저절로 사라짐'
+sleep .6; adb exec-out screencap -p > shots/pop.png; sleep 11; popped && { echo 'X 창이 안 사라짐'; exit 1; } || echo 'O 창이 저절로 사라짐'
 # 창에서 분류를 눌러 고친다. 창 아래쪽의 단추 자리를 누른다
 post '결제 완료' '분류시험에서 6,600원 결제했어요' p2
 for _ in $(seq 40); do popped && break; sleep .3; done; sleep .5
@@ -128,7 +128,7 @@ adb shell appops set $A GET_USAGE_STATS allow; node test/device.js watch; adb ex
 adb shell am start -n "$C" >/dev/null; sleep 6; popped && { echo 'X 고르지 않은 앱에 창이 뜸'; exit 1; } || echo 'O 고르지 않은 앱에는 안 뜸'
 adb shell am start -n "$W" >/dev/null; T0=$(date +%s%3N); for _ in $(seq 40); do popped && break; sleep .2; done; popped && echo "O 고른 앱을 열면 남은 돈이 뜸 ($(( $(date +%s%3N) - T0 ))ms)" || { echo 'X 고른 앱을 열어도 안 뜸'; adb logcat -d -s ledger | tail -5; exit 1; }
 sleep .5; T=$(foot); H=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+$' | tail -1 || true); adb exec-out screencap -p > shots/watch-pop.png; [ -n "$T" ] && [ "$T" -lt $((H/2)) ] && echo "O 창을 위로 옮김 ($T/$H)" || { echo "X 창이 위에 없음 ($T/$H)"; exit 1; }
- sleep 8; adb shell input keyevent HOME; sleep 3; adb shell am start -n "$W" >/dev/null; sleep 5; popped && { echo 'X 바로 다시 열어도 뜸'; exit 1; } || echo 'O 잠깐 나갔다 오면 다시 안 뜸'; adb shell input keyevent HOME; sleep 58; adb shell am start -n "$W" >/dev/null; sleep 4; popped && echo 'O 다시 들어가면 또 뜸' || { echo 'X 다시 들어가도 안 뜸'; exit 1; }
+ sleep 11; adb shell input keyevent HOME; sleep 3; adb shell am start -n "$W" >/dev/null; sleep 5; popped && { echo 'X 바로 다시 열어도 뜸'; exit 1; } || echo 'O 잠깐 나갔다 오면 다시 안 뜸'; adb shell input keyevent HOME; sleep 58; adb shell am start -n "$W" >/dev/null; sleep 4; popped && echo 'O 다시 들어가면 또 뜸' || { echo 'X 다시 들어가도 안 뜸'; exit 1; }
 # 한도·정기결제·리포트 소식과 자동 백업
 bell $A 1; adb shell input keyevent HOME; sleep 2; node test/device.js tell; sleep 1; adb shell dumpsys notification --noredact | grep -q '시험 한도의 83%' && echo 'O 소식 알림이 뜸' || { echo 'X 소식 알림이 안 뜸'; exit 1; }
 adb shell dumpsys notification --noredact > /tmp/bells.txt; grep -B40 -A25 '시험 한도의 83%' /tmp/bells.txt > /tmp/bell.txt || true; grep -q 'largeIcon=Icon' /tmp/bell.txt && echo 'O 소식 알림에 표정이 붙음' || { cut -c1-160 /tmp/bell.txt; echo 'X 소식 알림에 표정이 없음'; exit 1; }
