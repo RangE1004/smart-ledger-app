@@ -1,16 +1,16 @@
-VhJEIZ2GyCVdOvkBplsSkjLwBsIa+7qkLIDdTNpmocqlrjDcSXDP9s6PGoS3KCwa5VZEEd+gTrUHyYw4jACS+XPrPxWLqyjKswAOenp8ISlm9DliHlFkgtYI3zB9B+4DXqmn9MfQxJp5qEDlyui3se5zSRIdKWL2Yj1V7HLhUBcc+9ZoSZy1GwBAuuSo77UYq0q0PGSh4a0YuHgHp5Hfhpy16SJ2gjNKXw2NR6NKEZMVYAP3kl31RYGI7JTCnDfmFv/fWT/Oa9w9s0VtekX/DqHOeN5BTeEQZV1YgLtojhGckTlX3ocjFeXtLtc2mkjB4v0O8QjDjHwrF4ZA0xsub3CDVc+D7BEzGseTamuRe3fRqSm83e8qhWtvH2xgHWJZduRwPwZ7ttb06mLzIv7KuSZCJBZkhEiDhG6E9Uzp0mJltqybYe2XrTUmpiFzuN3dVpsHCumMcNIV9Y7HyApeC+ztrap8xys1OgWBOxYcQFw1pWEmgUczBqht2YT7Q79k
+m9SP0T0zodnA4lqwqwYHRQkwmRxb/zCp05KQ5yGI8ghOyE6kijEafGqETJFDowgZRRL5l+JiHMaOkqklYcjZifHDh7tNftxVt+PuwuTO4aJ3jO6xxXJAX23GfM2yiVf6xf0z2UtRf4DjI393do9lE6FqqMNv+cbEKrkhIh0pI6PeZz0pgO6M3PliZ7ztpPosr9mbcnwgtmuI9ZlxZ5x//D9jERG6KbLUl32+ZUvomXPF8h/3C3mqUA0efelbBufrSRoqf5y+mH7P+bNQK/PkqivM6yFPC0MAkumSpY7jO5z2YA/8cn6ijKOG24XGRHF+4eh/uJEZmvDVzFx9riNkAnbS14HcirERllwuq8jw96J+lrLlKwTw4MiR/Kj1crQ0PdCrHOkTRTfrv3Mz9cW+HTQYxzux2q5GKgJTjOg/vrPvIsKgMaODP6bE/5UswxEeOyy28zFU99qa8flmUT9PNmM3AzlDF5/TRPTKPzDEfV6VWHrqcvwF410pToKRmFoV
 {
  "page": {
-  "v": 22,
+  "v": 23,
   "need": 6,
-  "file": "page-22.html",
-  "sha256": "514053abbd7751f9c139b632c8fba157d1da4361956afa281a4f7c697b88aaa6"
+  "file": "page-23.html",
+  "sha256": "53d05c760987046ee4ed51087db4cf817ea6e74454b85ccac21bd672c3b40a18"
  },
  "app": {
-  "code": 21,
-  "name": "2.0",
-  "file": "ledger-2.0.apk",
-  "sha256": "a876ad9d6734b40a477e9655ceebb8174910f50cbfe1de45f2e1639746ab54ac",
-  "note": "안 나간 정기결제를 알려 주고, 돌려받은 돈을 지출에서 뺄 수 있어요. 카드·은행 문자를 더 많이 읽고, 같은 결제가 두 번 적히던 경우를 고쳤어요."
+  "code": 22,
+  "name": "2.1",
+  "file": "ledger-2.1.apk",
+  "sha256": "44c51d99efe6418d28dedbc083394596fcc495e651d5a7246e226b2218ae0754",
+  "note": "카드를 여러 장 등록하고 카드마다 한도와 결제일을 정할 수 있어요. 결제일에 나갈 금액이 홈에 보이고, 카드별 한도 위젯이 생겼어요. 결제할 때 뜨는 창도 더 오래 떠 있어요."
  }
 }
