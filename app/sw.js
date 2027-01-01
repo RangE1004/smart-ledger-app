@@ -1,6 +1,6 @@
 // 화면이 닫혀 있어도 도는 코드. 단축어가 보낸 결제 알림을 받아 적고, 결과를 알림으로 보여 준다.
 importScripts('db.js', 'rules.js', 'quiet.js');
-const NAME = 'zzuk-e4cfcda2060b', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
+const NAME = 'zzuk-34d4359ac6f1', FILES = ["./", "boot.js", "db.js", "font-license.txt", "font.woff2", "icon.png", "manifest.json", "quiet.js", "rules.js", "xlsx-license.txt", "xlsx.js"];
 
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== NAME).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -57,8 +57,9 @@ async function write() {
   return DB.tx('readwrite', (t, set) => DB.all(t.kv, kv => t.inbox.getAll().onsuccess = e => {
     const st = { book: kv.book, face: kv.face, lock: !!kv.lock }, r = work(code, st, e.target.result), rest = new Set(r.left.map(x => x.id));
     if (st.book !== kv.book) { t.kv.put(st.book, 'book'); t.kv.put((kv.v || 0) + 1, 'v'); }
+    const club = b => { try { return (JSON.parse(b || '{}').clubtx || []).at(-1)?.id || 0; } catch { return 0; } }; r.club = club(st.book) > club(kv.book);
     t.kv.put(st.face, 'face'); for (const x of e.target.result) if (!rest.has(x.id)) t.inbox.delete(x.id);
-    set({ bells: r.bells, tells: r.tells, face: st.face, lock: st.lock, calm: r.calm });
+    set({ bells: r.bells, tells: r.tells, face: st.face, lock: st.lock, calm: r.calm, club: r.club });
   }));
 }
 
@@ -84,6 +85,7 @@ async function got(m) {
     // 잠갔으면 정해진 제목만 쓴다. 결제나 질문의 제목에는 이름과 금액이 들어 있다
     if (r.lock) await show(!neu || !r.bells.length ? '머니레스트' : r.bells[0][3] || /^\{"q"/.test(r.bells[0][2] || '') ? '확인할 내역이 있어요' : '새 내역을 적었어요', '앱을 열어 확인하세요', undefined, neu && r.bells[0]?.[3] || undefined, neu ? r.bells[0]?.[2] : undefined);
     else if (neu && r.bells.length || tells.length) { if (neu) for (const b of r.bells) await show(b[0], b[1], undefined, b[3] || undefined, b[2]); for (const [t, b, page, what] of tells) await show(t, b, 'tell-' + page, what ? undefined : page, what); }
+    else if (neu && r.club) await show('모임 돈은 따로 적었어요', '내 지출과 수입에는 넣지 않았어요', 'left');
     else await show(...(/어요$/.test(r.face?.[0]) ? r.face : ['돈 쓰기 전에', '가계부를 열면 남은 돈이 채워져요']), 'left');
   } catch (e) { await show('결제를 받았지만 아직 적지 못했어요', '가계부를 열면 다시 적어요'); }
 }
