@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-fKXSPiX06QF+AreQBeAGsVI3BPYif7EMrbUdr7nYCzQ=' 'sha256-0zZbV8N1xs7+A7pWjLPl83hs++VNC7Bjakk3Ucavc3g=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-ZPwL+Fk3lbeT6MmweOLwpsiBlWjZyfei6g9MV/nNDPU=' 'sha256-0zZbV8N1xs7+A7pWjLPl83hs++VNC7Bjakk3Ucavc3g=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -309,6 +309,7 @@ const CARDS=`(?:${CARDCO}|KB|NH)`,CARDONLY=new RegExp(`^${CARDS}\\s?(?:체크|�
 const PAID=/승인(?!\s?(?:번호|요청|대기|될|예정))|출금(?!\s?(?:계좌|될|예정|돼요|됩니다))|결제(?:가|를|을|이)?\s?(?:완료|했|됐|되었|하셨)|취소/;
 function notice(s,src){const bank=isBank(src),card=CARDONLY.test(src)||src===NOSRC,cc=CARDONLY.test(src),paid=PAID.test(s),won1=`\\s*(?:금액)?\\s*[:：]?\\s*(?:${N})\\s*원`;
   if(/(?:오늘|어제|이번\s?주|지난\s?주|이번\s?달|지난\s?달|이달)[^|]{0,8}쓴\s?(?:돈|금액)|소비\s?(?:리포트|요약)/.test(s)&&!/승인|출금/.test(s))return'쓴 돈을 모아 알려 주는 안내예요';
+  if(card&&/결제일(?!시|\s?할인)|청구\s?금액/.test(s)&&!/승인|취소|환불|사용처|가맹점|매입|해외|결제(?:가|를|을)?\s?(?:완료|했|됐|되었|하셨)/.test(s))return'카드값 안내예요. 통장에서 빠질 때 적어요';
   if(!bank&&new RegExp(`(?:현금\\s?서비스|카드론|(?:단기|장기)\\s?카드\\s?대출)\\s*(?:승인|이용|신청)?${won1}`).test(s))return'빌린 돈이라 지출이나 수입에 넣지 않아요';
   if(card&&(new RegExp(`(?:카드\\s?대금|결제\\s?대금|이용\\s?대금|즉시\\s?결제|선\\s?결제|중도\\s?상환)${won1}`).test(s)&&!/승인/.test(s)||/(?:카드|결제|이용)\s?대금/.test(s)&&/출금/.test(s)&&!/승인|체크/.test(s)))return'카드값이에요. 통장에서 빠질 때 적어요';
   // 카드사가 카드값을 가져갔거나 받았다는 글. 은행의 출금 알림에서 한 번만 적는다
@@ -817,7 +818,7 @@ function repaid(st,x){if(!x||x.type!=='in'||x.link||x.hold||x.void||x.dut||x.ret
   const l=st.tx.filter(t=>t.type==='out'&&t.acct&&!t.void&&(!t.hold||t.hold==='send')&&!t.dut&&!t.auto&&t.amt===x.amt&&x.at-t.at>10*MIN&&x.at-t.at<60*DAY&&flat(t.who)===flat(x.who)&&!back(st,t.id));if(l.length===1){l[0].hold=null;payBack(st,x,[l[0].id])}}
 // 카드값 안내에 적힌 결제일. 쉬는 날이면 하루 이틀 밀려 오므로, 더 이른 날이 보이면 그날로 고친다
 function noteDue(st,p){const s=p.type==='ignore'&&!p.doubt?String(p.raw):'',c=s&&canon(((s.match(new RegExp(`(?:${CARDCO}|KB|NH)\\s?(?:신용)?카드`))||[])[0]||'').replace(/\s|신용/g,''));if(!c||/선\s?결제|즉시|체크|미납|연체|자동이체\s?(?:예정\s?)?안내/.test(s))return;
-  const a=s.match(/결제일\s*(?:은|이)?\s*[:：]?\s*(?:매월\s*)?(?:(?:20\d\d\s*[년.\/-]\s*)?(\d{1,2})\s*[월.\/]\s*)?(\d{1,2})\s*일?(?![\d:])/),b=!a&&s.match(/(\d{1,2})\s*[월.\/]\s*(\d{1,2})\s*일?\s*(?:\([가-힣]\)\s*)?(?:결제|출금|인출)\s?예정/);const m=a||b;if(!m)return;
+  const a=s.match(/결제일(?!시)\s*(?:은|이)?\s*[:：]?\s*(?:매월\s*)?(?:(?:20\d\d\s*[년.\/-]\s*)?(\d{1,2})\s*[월.\/]\s*)?(\d{1,2})\s*일?(?![\d:])/),b=!a&&s.match(/(\d{1,2})\s*[월.\/]\s*(\d{1,2})\s*일?\s*(?:\([가-힣]\)\s*)?(?:결제|출금|인출)\s?예정/);const m=a||b;if(!m)return;
   const day=+m[2],at=new Date(p.at||Date.now()),wd=m[1]&&new Date(at.getFullYear()+(m[1]-1<at.getMonth()-6?1:0),m[1]-1,day).getDay();if(!(day>=1&&day<=28)||m[1]&&(+m[1]>12||+m[1]<1)||b&&(wd===1||wd===0||wd===6))return;
   const l=cardsAt(st,c).filter(x=>!x.off),keys=l.length?l.map(x=>x.id):st.tx.some(t=>canon(t.src)===c&&!isDebit(st,cardKey(st,t)))?[c]:[],from=payFrom(c,day);if(!from)return;
   st.pay=st.pay||{};for(const k of keys){if(isDebit(st,k))continue;const o=st.pay[k];if(!o||!o.day||o.auto&&(a||day<o.day&&o.day-day<4))st.pay[k]={...o,day,from,auto:1,ok:1}}}
