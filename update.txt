@@ -1,16 +1,16 @@
-m9SP0T0zodnA4lqwqwYHRQkwmRxb/zCp05KQ5yGI8ghOyE6kijEafGqETJFDowgZRRL5l+JiHMaOkqklYcjZifHDh7tNftxVt+PuwuTO4aJ3jO6xxXJAX23GfM2yiVf6xf0z2UtRf4DjI393do9lE6FqqMNv+cbEKrkhIh0pI6PeZz0pgO6M3PliZ7ztpPosr9mbcnwgtmuI9ZlxZ5x//D9jERG6KbLUl32+ZUvomXPF8h/3C3mqUA0efelbBufrSRoqf5y+mH7P+bNQK/PkqivM6yFPC0MAkumSpY7jO5z2YA/8cn6ijKOG24XGRHF+4eh/uJEZmvDVzFx9riNkAnbS14HcirERllwuq8jw96J+lrLlKwTw4MiR/Kj1crQ0PdCrHOkTRTfrv3Mz9cW+HTQYxzux2q5GKgJTjOg/vrPvIsKgMaODP6bE/5UswxEeOyy28zFU99qa8flmUT9PNmM3AzlDF5/TRPTKPzDEfV6VWHrqcvwF410pToKRmFoV
+A5bJyWMtNfTIHXdmPr4MmyHbfuLq0xrxDKlSflp+cZmn5L9YG61dD01NuUddiLpFjpZZk8buCdUDRoGHUz5btJ9wviTX3oVI+sLs9zS5agUwS5E3ltFJPd2Bal4QY+QxKMR0gRwc/D/B2+qUs5DT8PD2/7A4uHv3ot0vX1rVP7yusBeNNKyiMwhOw6A64LoqIOwzicXHLy78pI+S7cC3mCK7oscJr6Qqs8JTSJz/U2vg8l9Aty9K8oJGAeGY6f1eHHjPPh9SXjfm1v9vooL9DaX6gzSo1hSRLdgy//mWnLUeGzCn4oppCvjzQbr9KS//C9py92Mj34xGzCbdoEd/v1S5qr4PJn8leHq+TykSyslTQ1iEXiI0101fcHgkur8LxbkCOfCHwJ2+6v6o8iF4euQFxALMQJQyzyZUjaMwtcIzLY6NZ2YggqFxcqM5+R+blxqhpsFgkWFozzQlwBxs1R0FJgFtjiOWbxehirXU9DpAHS3QcBh49V5WYf+HcuAX
 {
  "page": {
-  "v": 23,
+  "v": 24,
   "need": 6,
-  "file": "page-23.html",
-  "sha256": "53d05c760987046ee4ed51087db4cf817ea6e74454b85ccac21bd672c3b40a18"
+  "file": "page-24.html",
+  "sha256": "a6cc522c8833470f70d9a7716291773690cece38cefd0fe96058ae7da386df2b"
  },
  "app": {
-  "code": 22,
-  "name": "2.1",
-  "file": "ledger-2.1.apk",
-  "sha256": "44c51d99efe6418d28dedbc083394596fcc495e651d5a7246e226b2218ae0754",
-  "note": "카드를 여러 장 등록하고 카드마다 한도와 결제일을 정할 수 있어요. 결제일에 나갈 금액이 홈에 보이고, 카드별 한도 위젯이 생겼어요. 결제할 때 뜨는 창도 더 오래 떠 있어요."
+  "code": 23,
+  "name": "2.2",
+  "file": "ledger-2.2.apk",
+  "sha256": "8d275889543a6d4a1ac71c367f173c70cb280c425c1db517402018a0505bef0e",
+  "note": "모임통장을 등록하면 모임 돈을 따로 봐요. 남은 돈을 알림창에 고정하고, 위젯 크기도 줄일 수 있어요. 회비·적금·기부 등 카테고리가 늘었어요."
  }
 }
