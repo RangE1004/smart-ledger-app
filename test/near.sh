@@ -8,4 +8,4 @@ make() { # $1 이름표, $2 앱 이름
 make nearshop 쿠팡; make neareats 쿠팡이츠; make nearpay 카카오페이
 adb shell appops set $A SYSTEM_ALERT_WINDOW allow; adb shell appops set $A GET_USAGE_STATS allow
 adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 4; node test/device.js near; adb shell input keyevent HOME; sleep 5
-k=10; for p in nearshop neareats nearpay; do adb shell am start -n kr.situ.$p/android.app.Activity >/dev/null; sleep 4; adb exec-out screencap -p > shots/wid-page$k.png; adb shell dumpsys window windows | grep -q "Window{.* $A}" && echo "O $p 창이 뜸" || { echo "X $p 창이 안 뜸"; exit 1; }; k=$((k+1)); adb shell input keyevent HOME; sleep 10; done
+k=10; for p in nearshop neareats nearpay; do adb shell am start -n kr.situ.$p/android.app.Activity >/dev/null; sleep 4; adb exec-out screencap -p > shots/wid-page$k.png; adb shell dumpsys window windows | grep -q ledger-pop && echo "O $p 창이 뜸" || { echo "X $p 창이 안 뜸"; exit 1; }; k=$((k+1)); adb shell input keyevent HOME; sleep 10; done
