@@ -59,10 +59,10 @@
     prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.0"}',
+    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.1"}',
   };
   // 누른 알림에 맞는 화면을 연다
-  function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks'].includes(p)) setTimeout(() => window.onGo?.(p)); }
+  function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks', 'card', 'unread', 'dutch'].includes(p)) setTimeout(() => window.onGo?.(p)); }
   // ---- 알림을 눌러 들어오면 그 내역의 답만 고르는 창을 띄운다. 웹 앱의 알림에는 단추를 달 수 없어서다. 고를 것은 알림에 적힌 것이 아니라 지금 가계부에서 다시 만들고, 답은 안드로이드의 뜨는 창과 같은 applyFix가 적는다
   async function tapped(t) {
     if (t === undefined) try { t = (await DB.read()).tap; } catch {} if (!t || stale) return;
@@ -116,7 +116,7 @@
   // 애플이 연결을 끊었는지 열 때마다 본다. 끊기면 연결 코드가 바뀌므로 단축어에도 다시 알려 줘야 한다
   async function check() { if (!kv.link || !sw || !('PushManager' in window)) return; const s = await sw.pushManager.getSubscription().catch(() => null); if (!s || Notification.permission !== 'granted' || JSON.parse(atob(kv.link)).to !== s.endpoint) { put({ link: undefined }); connect(); say('자동 기록 연결이 끊겼어요. 다시 연결하면 그동안의 결제도 채워요.'); window.onPhone?.(); } else if (old() && !document.getElementById('cn')) { connect(); say('자동 기록이 더 좋아졌어요. 단축어에 연결하기를 한 번만 눌러 주세요.'); } }
   // 단축어가 쓰는 코드는 파일로 따로 두어, 바뀌어도 단축어를 다시 받지 않고 단추 한 번으로 새로 받는다
-  const old = () => kv.rv && kv.rv < +'5';
+  const old = () => kv.rv && kv.rv < +'6';
   // 단축어가 보낸 것이 처음 오면 연결된 것이다. 열려 있는 안내를 다음 단계로 넘긴다
   const joined = k => { const was = kv.rang, n = kv.hits, at = kv.rang = k.rang; kv.hits = k.hits; if (at && !kv.got) put({ got: 1 }); if (!was && at) put({ base: (kv.hits || 1) - 1, ran: at }); if (at !== was || n !== kv.hits) redraw(); };
   // 연결 검사. 단축어가 결제 글 없이 보낸 신호를 세어(hits) 어디까지 되는지 본다. base는 검사를 시작할 때까지 온 수라서, 하나 더 오면 단축어 연결이, 둘 더 오면 자동화가 된 것이다
@@ -144,7 +144,7 @@
       ['알림 허용', on, '<p>결제를 적고 남은 돈을 알려 드려요.</p><button class="p w" data-c="bell">알림 켜기</button><p class="m" id="cne" role="alert"></p>'],
       ['단축어 받기', kv.got, link ? `<p>은행, 카드, 배달 앱은 미리 골라 두었어요.</p><button class="p w" data-c="get">단축어 받기</button><button class="w" style="margin-top:10px" data-c="next">받았어요</button>${apple ? '' : '<button class="t" data-c="addr">안 열리면 주소 복사</button><p class="m">사파리가 열리면 화면에 적힌 대로 해요. 주소를 복사했다면 사파리 주소 칸에 붙여 넣어요.</p>'}` : '<p>나눠 줄 단축어를 준비하고 있어요.</p>'],
       ['단축어에 연결하기', kv.rang > 0 && !old(), `<p>단축어가 물으면 이 숫자를 적고, 그다음 뜨는 창은 모두 <b>허용</b>을 눌러요. 남은 돈 알림이 오면 끝이에요.</p><p id="pin" style="font-size:2.4rem;font-weight:700;letter-spacing:.2em;margin:0 0 12px">${pin}</p><button class="p w" data-c="link">단축어에 연결하기</button><button class="t" data-c="back">단축어를 못 찾는다고 나와요</button><p class="m">내가 누르지 않았는데 단축어가 숫자를 물으면 취소하세요.</p>`],
-      ['자동화 켜기', kv.auto || kv.heard, '<ol style="margin:0 0 14px;padding-left:20px"><li>단축어 앱에서 왼쪽 위 <b>‹</b>를 눌러 <b>보관함</b>으로 가요</li><li><b>자동화</b>를 눌러요</li><li><b>AutoLedger</b>라고 적힌 스위치 5개를 모두 켜요. 단축어 안은 열지 않아도 돼요</li></ol><button class="p w" data-c="app">단축어 앱 열기</button><button class="w" style="margin-top:10px" data-c="done">다 켰어요</button><p class="m">하나쯤 꺼 두어도 되지만 "23개의 앱 중 하나에서 알림을 받을 때"와 "원"이 든 메시지는 꼭 켜요. 카카오페이를 쓰면 카카오톡 알림도 켜요. 결제 알림만 적고 대화는 저장하지 않아요.</p><p class="m">"제목을 구성하십시오"라며 안 켜지면, "제목 다음을 포함" 줄의 <b>⊖</b>를 눌러 지우고 다시 켜요. 앱 목록은 지우지 않아요.</p>'],
+      ['자동화 켜기', kv.auto || kv.heard, '<ol style="margin:0 0 14px;padding-left:20px"><li>단축어 앱에서 왼쪽 위 <b>‹</b>를 눌러 <b>보관함</b>으로 가요</li><li><b>자동화</b>를 눌러요</li><li><b>AutoLedger</b>라고 적힌 스위치 5개를 모두 켜요. 단축어 안은 열지 않아도 돼요</li></ol><button class="p w" data-c="app">단축어 앱 열기</button><button class="w" style="margin-top:10px" data-c="done">다 켰어요</button><p class="m">하나쯤 꺼 두어도 되지만 "23개의 앱 중 하나에서 알림을 받을 때"와 "원"이 든 메시지는 꼭 켜요. 카카오페이를 쓰면 카카오톡 알림도 켜요. 결제 알림만 적고 대화는 저장하지 않아요. 카카오톡 알림에 내용이 안 보이면 카카오톡 설정의 알림에서 미리보기를 켜요.</p><p class="m">"제목을 구성하십시오"라며 안 켜지면, "제목 다음을 포함" 줄의 <b>⊖</b>를 눌러 지우고 다시 켜요. 앱 목록은 지우지 않아요.</p>'],
       ['잘 되는지 보기', paid(), look()]];
     const now = open ?? steps.findIndex(x => !x[1]);
     const d = el(`<div class="w"><div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:1.5rem;margin:0">단축어 연결</h2><button data-c="x">닫기</button></div><p class="m">${now < 0 ? `잘 되고 있어요. 마지막 결제 알림은 ${clock(kv.heard || Date.now())}에 읽었어요.` : now === 4 ? '어디까지 됐는지 앱이 직접 보고 있어요.' : '처음 한 번만 하면 돼요. iOS 27부터 쓸 수 있어요.'}</p>`
