@@ -6,7 +6,7 @@ A=kr.situ.ledger; mkdir -p shots
 show() { pip install -q pillow 2>/dev/null || true; python3 - <<'P'
 import glob,base64,io
 from PIL import Image
-l=[Image.open(f).convert('RGB') for f in sorted(glob.glob('shots/wid-page*.png')+glob.glob('shots/wid-fail.png'))]
+l=[Image.open(f).convert('RGB') for f in sorted(glob.glob('shots/wid-page?.png'))+sorted(glob.glob('shots/wid-page1?.png')+glob.glob('shots/wid-fail.png'))]
 if l:
     w=400; l=[i.resize((w,i.height*w//i.width)) for i in l]; o=Image.new('RGB',(w*len(l),l[0].height))
     for k,i in enumerate(l): o.paste(i,(k*w,0))
@@ -35,7 +35,7 @@ adb shell input keyevent HOME; sleep 1; for p in 1 2 3 4 5; do adb exec-out scre
 shrink() { # $1 위젯 안의 글, $2 그림 번호
   for p in 1 2 3 4 5 6; do adb shell input keyevent HOME; sleep 1; for ((i=1;i<p;i++)); do adb shell input swipe 900 1200 100 1200 150; sleep 1; done
     adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 || true; B=$(adb shell cat /sdcard/v.xml | tr '>' '\n' | grep 'class="android.appwidget.AppWidgetHostView"\|AppWidgetHostView' | grep "$A" | grep -F "$1" || true)
-    L=$(adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -E 'resource-id="kr.situ.ledger:id/(box|title)"' | tr '\n' '~'); echo "$L" | grep -qF "$1" || continue
+    L=$(adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -E 'resource-id="kr.situ.ledger:id/(box|title)"' | tr '\n' '~' || true); echo "$L" | grep -qF "$1" || continue
     set -- "$1" "$2" $(echo "$L" | tr '~' '\n' | grep -B1 -F "$1" | grep ':id/box' | tail -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+'); [ $# = 6 ] || continue
     X=$((($3+$5)/2)); adb shell input swipe $X $((($4+$6)/2)) $X $((($4+$6)/2)) 900; sleep 1; adb exec-out screencap -p > shots/frame$2.png
     adb shell input swipe $X $(($6+4)) $X $(($4+60)) 900; sleep 1; adb shell input tap 540 2100; sleep 1; adb exec-out screencap -p > shots/wid-page$2.png
@@ -43,6 +43,7 @@ shrink() { # $1 위젯 안의 글, $2 그림 번호
   echo "X 줄일 위젯을 못 찾음 $1"; }
 shrink '카드별 한도' 6; shrink '카테고리별 남은 한도' 7
 bash test/pin.sh
+bash test/near.sh
 # 화면을 열지 않아도 새 결제가 위젯에 적힌다
 adb logcat -d -s AppWidgetHostView:* RemoteViews:* AndroidRuntime:E | tail -20 | tee shots/wid-log.txt
 ! grep -q "$A" shots/wid-log.txt
