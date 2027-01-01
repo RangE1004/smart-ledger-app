@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-5Qu1R9GEE5JCSeSQPn1V8rWpZVulhVUKnUq47VPJWiM=' 'sha256-ihm/eCgiMbum1biv8am0rSikjbLDls/XNFL+KxtLU2w=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-dTnIsIUFdeM9mlywhuJl8i2kJfxHMCh1tPqHHezhFkc=' 'sha256-ihm/eCgiMbum1biv8am0rSikjbLDls/XNFL+KxtLU2w=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -911,6 +911,7 @@ function clubAdd1(st,p){if(!(st.clubs||[]).length&&!CLUBW.test(String(p.raw||'')
     if(p.type==='ref'){const f=x=>x.type==='out'&&x.amt>=p.amt&&x.src===p.src&&x.at<=p.at+5*MIN&&p.at-x.at<120*DAY&&same(x.who,p.who),y=l.find(f);if(y&&!st.tx.some(f)){clubPut(st,clubOf(st,y.club)||{id:'?'},p);return'모임 결제 취소'}}
     // 모임통장에 내 이름으로 들어온 돈과 짝이 맞는 출금
     if(p.type==='out'&&p.acct){const y=l.find(x=>x.type==='in'&&!x.pair&&x.amt===p.amt&&near(x,p,10*MIN)&&isMe(st,x.who)),c=y&&clubOf(st,y.club);if(c&&(p.hold==='send'||isMe(st,p.who))){y.pair=true;asDues(p,c)}}return''}
+  if(k&&k.k==='club'&&p.type==='ref'&&!(k.c&&(endNo(p.card,k.c.card)||endNo(p.acc,k.c.no)))){const f=x=>x.type==='out'&&!x.void&&x.amt>=p.amt&&x.src===p.src&&x.at<=p.at+5*MIN&&p.at-x.at<120*DAY&&loose(x.who,p.who);if(st.tx.some(f)&&!(st.clubtx||[]).some(f))return''}
   if(k.k==='ask'&&!must){const a=(st.auto[`club|${p.src}|${p.type}|${k.sig}|${k.c.id}`]||{}).a;if(a)k={c:k.c,k:a==='y'?'club':'mine'}}
   if(k.k==='club'&&p.talk&&clubOf(st,k.c.id)&&myPay(st,p)){k={c:k.c,k:'ask'};must=1}
   if(k.k==='club'){clubIn(st,k.c,p);return p.type==='in'?'모임으로 들어온 돈 · 수입에 넣지 않았어요':p.type==='ref'?'모임 결제 취소':'모임에서 쓴 돈 · 내 지출에 넣지 않았어요'}
@@ -925,8 +926,10 @@ function clubIn(st,c,p){const t=clubPut(st,c,p);
   if(p.type==='in'&&!t.pair&&isMe(st,t.who)){const l=st.tx.filter(x=>(x.type==='out'||x.type==='move'&&x.self==='out'&&!x.pair)&&x.acct&&!x.link&&!x.dut&&!x.void&&x.amt===p.amt&&near(x,p,10*MIN)&&(x.club===c.id||x.hold==='send'||isMe(st,x.who)));if(l.length===1){t.pair=true;if(!l[0].club){unSave(l[0]);asDues(l[0],c)}}}return t}
 const remake=(st,t)=>{const s=(t.seen||[])[0]||'',p={...t,shape:s.slice(s.indexOf('|')+1),hold:t.h0||null,bal:t.cbal!=null?t.cbal:t.bal,sure:1};for(const k of['id','cbal','h0','club','seen','theme','pair','tk'])delete p[k];p.link=null;return p};
 // 물어본 것에 답했다. 그 내역을 빼고 답대로 다시 적는다
-function clubSay(st,t,side){const c=clubOf(st,t.club),p=remake(st,t);st.tx=st.tx.filter(x=>x!==t);if(!c){p.noc=1;add1(st,p);return}if(side==='club'){if(!c.card&&p.type==='out'&&!p.acct&&/^\d{4}$/.test(p.card||'')&&firm(c.bank)===firm(p.src))c.card=p.card;clubIn(st,c,p)}else{p.noc=1;if(p.type==='out'){if(p.acct)asDues(p,c)}else{p.club=c.id;p.who=c.name;p.hold=null}add1(st,p)}}
-function clubHeld(st){for(const t of st.tx.filter(x=>x.hold==='club'&&!clubOf(st,x.club))){const p=remake(st,t);st.tx=st.tx.filter(x=>x!==t);add1(st,p)}}
+// 답을 듣는 사이에 더 새 잔액이 왔으면 이 내역의 잔액은 지우고, 그때 생긴 빈 돈을 이 내역으로 설명한다
+const clubAgain=(st,p)=>{const n=st.n,late=p.bal!=null&&st.gaps.some(g=>!g.cum&&g.src===p.src&&g.from<=p.at&&g.at>p.at);add1(st,p);const x=st.tx[st.tx.length-1];if(late&&x&&x.id>=n)x.bal=null;if(late)st.gaps=st.gaps.filter(g=>g.cum||g.src!==p.src||gapLeft(st,g)>0)};
+function clubSay(st,t,side){const c=clubOf(st,t.club),p=remake(st,t);st.tx=st.tx.filter(x=>x!==t);if(!c){p.noc=1;clubAgain(st,p);return}if(side==='club'){if(!c.card&&p.type==='out'&&!p.acct&&/^\d{4}$/.test(p.card||'')&&firm(c.bank)===firm(p.src))c.card=p.card;clubIn(st,c,p)}else{p.noc=1;if(p.type==='out'){if(p.acct)asDues(p,c)}else{p.club=c.id;p.who=c.name;p.hold=null}clubAgain(st,p)}}
+function clubHeld(st){for(const t of st.tx.filter(x=>x.hold==='club'&&!clubOf(st,x.club))){const p=remake(st,t);st.tx=st.tx.filter(x=>x!==t);clubAgain(st,p)}}
 // 등록할 때와 번호를 새로 알았을 때, 전에 적힌 것도 다시 본다. 가릴 수 없는 것은 그대로 둔다
 function clubScan(st){const b0=new Set();for(const t of st.tx.slice()){if(!t.raw||t.hand||t.dut||t.ret||t.club||t.hold==='club'||t.pair||!/^(out|in)$/.test(t.type)||links(st,t.id).some(x=>x.type!=='ref'))continue;const k=clubSide(st,t);if(!k)continue;
     if(k.k==='club'){for(const r of links(st,t.id).slice())clubMove(st,r,k.c);clubMove(st,t,k.c);b0.add(t.src)}else if(k.k==='mine'&&!t.link){if(t.type==='out'){if(t.acct)asDues(t,k.c)}else{t.club=k.c.id;t.who=k.c.name;clubBack(st,t)}}}
