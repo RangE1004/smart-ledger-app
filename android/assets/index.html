@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-VPunK+5CKyOxQroy+kqupFUp4NMPX3PvFsO9tVny044=' 'sha256-dxfI8kVLzCcRSNhka3+NEqrtsGsahc0lPQlhZI/glzI=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-O6KTiwwKhT+12km6hqz5+0wgJGL4J5WHeRVdCN5NglA=' 'sha256-AwkFIog7aXXgAClNmyVRFlCxCZ5ILJKqXSEgxipPKGc=' 'sha256-7QO7TMtlrU0aR/jeUT9ZgdiUXaiRLpXlKSSvbjiwFG0=' 'sha256-tWLrkYKlQMqjYMdJhOfZy2W5JOmeDaSGGbX30QF/L6o=' 'sha256-dxfI8kVLzCcRSNhka3+NEqrtsGsahc0lPQlhZI/glzI=' file:;style-src 'unsafe-inline';font-src file:;img-src data:;connect-src https://cdn.jsdelivr.net"><title>머니레스트</title>
 <meta name="claude:search" content="한국 카드, 은행, 간편결제 알림을 읽어 지출을 저절로 적는 가계부 시험판. 영수증 캐릭터가 안내하고, 여행이나 영화처럼 상황별로 지출을 묶어 그림 카드로 보여 준다. 취소, 할부, 충전, 더치페이, 해외 결제를 구분한다. 흰 카드와 먹색 계산서 화면의 휴대폰 앱. 자동 가계부, 정산 앱.">
 
 <style>
@@ -799,7 +799,7 @@ function noteWait(st,p){
 // 금액 없이 "거래 후 잔액"만 온 카카오페이 글. 앞에 적힌 잔액에서 얼마나 줄었는지로 쓴 금액을 계산한다. 앞 잔액을 모르면 잔액만 기억하고 읽지 못한 알림으로 둔다
 const LACK=u=>u.bal!=null&&/결제|송금/.test(u.raw)&&!/취소|환불|충전|받았|받기|입금\s?완료/.test(u.raw.replace(/입금\s?계좌/g,''))&&(u.raw.match(PAYW)||[])[0];
 // 맞다고 답한 계산. 묻는 사이에 온 충전과 결제는 남은 돈에 따로 더하고 뺀다
-function settle(st,p,v,t){const w=p.src,k='b'+w,m=st.marks[k];if(m&&!m.soft&&m.at>p.at)return;st.marks[k]={v,at:p.at,src:w,upto:p.n0};setBal(st,w,st.tx.filter(x=>x!==t&&!x.calc&&x.id>=p.n0).reduce((a,x)=>a+flow(st,x,w),v))}
+function settleBal(st,p,v,t){const w=p.src,k='b'+w,m=st.marks[k];if(m&&!m.soft&&m.at>p.at)return;st.marks[k]={v,at:p.at,src:w,upto:p.n0};setBal(st,w,st.tx.filter(x=>x!==t&&!x.calc&&x.id>=p.n0).reduce((a,x)=>a+flow(st,x,w),v))}
 function solve(st,p){
   // 채운 알림이 결제보다 조금 늦게 오면 그만큼 더 쓴 것이다
   if(p&&p.type==='move'&&p.label==='충전'&&p.to){const t=[...st.tx,...st.twice.map(x=>x.p)].filter(x=>x.calc&&x.src===p.to&&near(x,p,3*MIN)).pop(),c=st.tx.find(x=>x.type==='move'&&x.to===p.to&&x.amt===p.amt&&near(x,p,3*MIN)&&x.id===st.n-1);if(t&&c&&!c.late){c.late=1;t.amt+=c.amt;if(t.n0!=null)t.n0=st.n;else{const m=st.marks['b'+p.to];if(m)m.upto=st.n;if(st.wal[p.to])st.wal[p.to].upto=st.n}}}
@@ -811,7 +811,7 @@ function solve(st,p){
     const b=st.marks[k],sum=st.tx.filter(x=>!x.calc&&x.id>=(b.upto||0)&&x.at>=b.at-3*MIN&&x.at<=u.at+3*MIN).reduce((a,x)=>a+flow(st,x,w),b.v),v=sum-u.bal;
     if(!(v>0)){if(b.soft){st.marks[k]={v:u.bal,at:u.at,src:w,upto:st.n,soft:1};u.base=1}continue}
     const q=parse(u.raw.replace(/완료(?:되었어요|됐어요|되었습니다)?[.!]?/,x=>x+`\n금액 : ${v}원\n`),{app:w,now:new Date(u.at),talk:u.talk});if(q.type!=='out'||q.amt!==v)continue;
-    q.raw=u.raw;q.calc=1;st.unread=st.unread.filter(x=>x!==u);if(!ok||b.soft){Object.assign(q,{doubt:1,talk:1,bal:u.bal,n0:st.n});const r=add1(st,q);if(p&&p.type==='unread'&&p.raw===u.raw)return r;continue}const r=add1(st,q);setBal(st,w,u.bal);st.marks[k]={v:u.bal,at:u.at,src:w,upto:st.n};if(p&&p.type==='unread'&&p.raw===u.raw)return r}}
+    q.raw=u.raw;q.calc=1;st.unread=st.unread.filter(x=>x!==u);if(!ok||b.soft){Object.assign(q,{doubt:1,talk:1,bal:u.bal,n0:st.n});const r=add1(st,q);if(p&&p.type==='unread'&&p.raw===u.raw)return r;continue}const r=add1(st,q),late=st.tx.filter(x=>!x.calc&&x.id>=(b.upto||0)&&x.at>u.at+3*MIN&&flow(st,x,w));setBal(st,w,late.reduce((a,x)=>a+flow(st,x,w),u.bal));st.marks[k]={v:u.bal,at:u.at,src:w,upto:Math.min(st.n,...late.map(x=>x.id))};if(p&&p.type==='unread'&&p.raw===u.raw)return r}}
 // 통장에서 알림 없이 나간 돈이 있는데 그사이 금액 없는 결제 글이 딱 하나 왔으면, 어디에 썼는지 묻는 칸에 그 가게를 미리 적어 둔다. 내 돈을 옮겼거나 카드값이 빠진 것일 수도 있어 바로 적지 않는다
 const DIDPAY=/(?:결제|송금|출금|이체|승인)(?:이|가|를|을)?\s?(?:완료|했|됐|되었|하셨|안내|내역)|입출금\s?내역|(?:사용|이용)\s?내역/;
 function gapHint(st,g,left){if(g.cum||g.from==null||g.upto||g.at-g.from>=7*DAY)return null;
@@ -827,7 +827,7 @@ function noteDue(st,p){const s=p.type==='ignore'&&!p.doubt&&!p.loose?String(p.ra
   st.pay=st.pay||{};for(const k of keys){if(isDebit(st,k))continue;const o=st.pay[k];if(!o||!o.day||o.auto&&!p.sms&&(a||day<o.day&&o.day-day<4))st.pay[k]={...o,day,from,auto:1,ok:1}}}
 // "받았어요"로 미리 뺀 환불. 진짜 취소나 입금이 오면 그 글로 바꿔 적어 두 번 빼지 않는다
 const gotBack=(st,p)=>/^(in|ref)$/.test(p.type)&&p.amt>0&&(p.sure||!p.doubt&&!p.talk)&&st.tx.find(x=>{const t=x.gotw&&!x.void&&x.amt===p.amt&&Math.abs(p.at-x.at)<60*DAY&&get(st,x.link);return!!t&&(alike(p.who,t.who)||p.type==='in'&&alike(p.who,t.src)||p.type==='ref'&&p.who===UNKNOWN&&canon(p.src)===canon(t.src))})||null;
-function add(st,p){const n0=st.n,g=gotBack(st,p),v=p.calc&&p.sure&&p.n0!=null?p.bal:null;if(v!=null)p.bal=null;if(g)st.tx=st.tx.filter(x=>x!==g);const r0=add1(st,p),x0=st.tx[st.tx.length-1],nx=x0&&x0.id>=n0?x0:null;if(v!=null)settle(st,p,v,nx);
+function add(st,p){const n0=st.n,g=gotBack(st,p),v=p.calc&&p.sure&&p.n0!=null?p.bal:null;if(v!=null)p.bal=null;if(g)st.tx=st.tx.filter(x=>x!==g);const r0=add1(st,p),x0=st.tx[st.tx.length-1],nx=x0&&x0.id>=n0?x0:null;if(v!=null)settleBal(st,p,v,nx);
   if(g){if(!nx||!/^(in|ref)$/.test(nx.type))st.tx.push(g);else if(nx.type==='in'){if(!nx.ret)payBack(st,nx,[g.link])}else Object.assign(nx,{link:g.link,hold:null})}
   const r=solve(st,p)||r0;if(p.type==='ignore')noteDue(st,p);noteWait(st,p);if(st.tx.length&&st.tx[st.tx.length-1].id>=n0)repaid(st,st.tx[st.tx.length-1]);if(st.unread.length&&p.type==='out')st.unread=st.unread.filter(u=>!near(u,p,3*MIN)||!known(st,u));return r}
 function add1(st,p){
