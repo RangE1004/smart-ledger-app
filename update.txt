@@ -1,16 +1,16 @@
-A5bJyWMtNfTIHXdmPr4MmyHbfuLq0xrxDKlSflp+cZmn5L9YG61dD01NuUddiLpFjpZZk8buCdUDRoGHUz5btJ9wviTX3oVI+sLs9zS5agUwS5E3ltFJPd2Bal4QY+QxKMR0gRwc/D/B2+qUs5DT8PD2/7A4uHv3ot0vX1rVP7yusBeNNKyiMwhOw6A64LoqIOwzicXHLy78pI+S7cC3mCK7oscJr6Qqs8JTSJz/U2vg8l9Aty9K8oJGAeGY6f1eHHjPPh9SXjfm1v9vooL9DaX6gzSo1hSRLdgy//mWnLUeGzCn4oppCvjzQbr9KS//C9py92Mj34xGzCbdoEd/v1S5qr4PJn8leHq+TykSyslTQ1iEXiI0101fcHgkur8LxbkCOfCHwJ2+6v6o8iF4euQFxALMQJQyzyZUjaMwtcIzLY6NZ2YggqFxcqM5+R+blxqhpsFgkWFozzQlwBxs1R0FJgFtjiOWbxehirXU9DpAHS3QcBh49V5WYf+HcuAX
+YCFu3oLcEAxLpm2I00BPEOAR+3U3zUbVy/PeLUizS9+swxXWvLLXxvKHe4afbirNtaoDsvP5zDKyX9SmrsezsurZRuUmlXwbZm7dcj0dy5taIWo6vDxsrmkVBJ2wHzkMtH6a+Wgl1UkUkxDwAnSq9i5GIC+sBmu8nSlcKGEyj3xB8kqLThpUMlBRF+htKGdExSgmU76TKQ48ISuwP0tvnzWmYnQL1Q69EfJuL2Yqxsf2DB6a8vzbHJLU96SkKKV2f71NyCqjf0Xd4Dw3WPpgLEIRXkpeA4b18NfMlRvNHeUk4o23o4LmLWyLhNkFqmcN9w7tmaybNKEtHGPaTjO1+0PCpbLP4uXQRQ532mRJfWaYP6RpQBJEPosQTBldyF3Bt7I1zgMHeQIrMMGmkYQaneOtdMw3WSu9KRwCUkplm0+MK9LUviWorU0FDg6/fmNXl7ZnLYRKeuGIteQDalDBZ+WslYXJd2k/cL/Gi5TGHrpNHdH5zwWUtLZQRKMBLELC
 {
  "page": {
-  "v": 24,
+  "v": 25,
   "need": 6,
-  "file": "page-24.html",
-  "sha256": "a6cc522c8833470f70d9a7716291773690cece38cefd0fe96058ae7da386df2b"
+  "file": "page-25.html",
+  "sha256": "d6eb3d14558ecb17becb1c798fa834f8c7b00f39ef862543c00f4af9b18049cf"
  },
  "app": {
-  "code": 23,
-  "name": "2.2",
-  "file": "ledger-2.2.apk",
-  "sha256": "8d275889543a6d4a1ac71c367f173c70cb280c425c1db517402018a0505bef0e",
-  "note": "모임통장을 등록하면 모임 돈을 따로 봐요. 남은 돈을 알림창에 고정하고, 위젯 크기도 줄일 수 있어요. 회비·적금·기부 등 카테고리가 늘었어요."
+  "code": 24,
+  "name": "2.3",
+  "file": "ledger-2.3.apk",
+  "sha256": "38291da56c70e3573a90b0cdec3b6d93d1e1c7d124fc9523a6e8c24c349689fd",
+  "note": "적금 이체가 적히면 자산의 적금이 저절로 늘어요. 적금도 고정 지출에 넣을 수 있고, 지난 내역의 카테고리를 함께 바꿀 수 있어요."
  }
 }
