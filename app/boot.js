@@ -59,7 +59,7 @@
     prove: () => kv.lock ? prove() : Promise.resolve(true), // 계좌번호를 보낼 때 묻는다. 화면 잠금을 켰을 때만 주인인지 확인할 수 있다
     openInfo: () => connect(), openShortcuts: () => connect(), copy, paste: () => '', share: t => navigator.share ? navigator.share({ text: t }).catch(() => {}) : copy(t),
     saveFile: (name, mime, d) => { const f = new File([bin(d)], name, { type: mime }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } },
-    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.2"}',
+    setPop() {}, tryPop: (a, b, c) => bell() ? sw?.showNotification(a, { body: b + '\n' + c, icon: 'icon.png', lang: 'ko', data: {} }).catch(() => say('알림을 띄우지 못했어요. 설정 앱의 알림에서 머니레스트를 켜 주세요.')) : connect(0), fresh: () => '{"can":false,"name":"2.3"}',
   };
   // 누른 알림에 맞는 화면을 연다
   function goTo(p) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); if (['budget', 'stat', 'report', 'asks', 'card', 'unread', 'dutch'].includes(p)) setTimeout(() => window.onGo?.(p)); }
